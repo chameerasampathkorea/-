@@ -1,5 +1,4 @@
 /* ---------- put the world together ---------- */
-buildLand();bake(buildWalawwa);const houseSolids=solids.filter(b=>b.y0<1&&b.y1>1.4);buildVillages();buildDen();buildKraal();buildBungalow();buildForest();makeFolk();indexSolids();buildGraph();makeLeaves();
 heroes={sirimal:person(HERO.sirimal),menika:person(HERO.menika),rider:person(HERO.menika)};arm(heroes.menika,'staff');sit(heroes.rider,true);
 const fixed=(k,look,x,z,rot,s=1)=>{const a=spawn('npc',x,z,{look,rot,fixed:true,safe:true,always:true,vip:{disawe:'දිසාවට',guard:'මුරකාරයාට',amma:'අම්මාට'}[k]});a.p.g.scale.setScalar(s);return a};
 disawe=fixed('disawe',{coat:0x1d1a22,cloth:0xf4ecda,hat:0x8c2f1b,beard:true,skin:0x68412a,sash:0xc89a3c},1.6,-13.6,0,1.08);
@@ -66,7 +65,7 @@ let tuneN=0,tuneT=0,tuneLevel=0;
 function tune(now){if(document.hidden||!S.started||S.intro){tuneT=0;return}if(!tuneT){tuneT=now;tuneN=0;return}tuneN++;if(now-tuneT<4000)return;const fps=tuneN*1000/(now-tuneT);tuneT=0;S.fps=Math.round(fps);if(fps<27&&tuneLevel<4){tuneLevel++;if(tuneLevel===1)TUNE.ratio=Math.min(TUNE.ratio,1);if(tuneLevel===2){sun.castShadow=false;TUNE.trees*=.75}if(tuneLevel===3){TUNE.ratio=.75;TUNE.tea=60;TUNE.folk=45}if(tuneLevel===4){TUNE.ratio=.6;TUNE.trees=120}resize()}}
 view.addEventListener('webglcontextlost',e=>{e.preventDefault();$t('#fail h1','ග්‍රැෆික්ස් නැවතුණා');$t('#fail p','පිටුව නැවත පූරණය කරන්න. ඔබේ ප්‍රගතිය සුරැකී ඇත.');$('#fail').hidden=false;$('#retry').onclick=()=>location.reload()});
 const go=async i=>{$('#start').hidden=true;$('#hud').hidden=false;document.body.classList.add('on');S.started=true;document.activeElement.blur();audioOn();fullscreen();arm(heroes.sirimal,i>0?'staff':null);if(i===0)await intro();if(i>=END){S.mission=END;reset();put(0,66,Math.PI/2);hour=hourGoal=8;free()}else play(i)};
-$('#play').disabled=false;$('#play').textContent='කතාව අරඹන්න';$('#play').onclick=()=>go(0);
+$('#play').disabled=false;$('#play').onclick=()=>go(0);
 if(old&&old.m>0){$('#cont').hidden=false;$('#cont').textContent=old.m>=END?'නිදහසේ සැරිසරන්න':`දිගටම: ${MISSIONS[old.m].name}`;$('#cont').onclick=()=>go(old.m)}
 $('#sub').onclick=()=>talking&&talking();
 $('#retry').onclick=()=>{$('#fail').hidden=true;S.over=false;if(S.running)play(S.mission);else{reset();const v=villages.filter(v=>v.road).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];put(...v.road);S.rupees=Math.max(0,S.rupees-50);free()}};
