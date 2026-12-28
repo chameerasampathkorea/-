@@ -1,0 +1,6 @@
+.env
+.env.*
+__pycache__/
+*.pcm
+.claude/settings.local.json
+.claude/

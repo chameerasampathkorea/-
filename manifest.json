@@ -1,0 +1,19 @@
+{
+ "name": "කළු කුමාරයාගේ වලව්ව",
+ "short_name": "වලව්ව",
+ "lang": "si",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#1b130c",
+ "theme_color": "#1b130c",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
