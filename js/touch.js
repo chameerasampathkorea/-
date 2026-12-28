@@ -5,8 +5,8 @@ addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.clas
 const press=(c,down)=>dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code:c}));
 for(const b of document.querySelectorAll('#pad [data-k]')){const c=b.dataset.k,hold=b.dataset.hold!==undefined;let on=false;
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch{}
-    if(c==='KeyC'){on=!keys.KeyC;press(c,on)}else{on=true;press(c,true);if(!hold)press(c,false)}b.classList.add('on')});
-  const end=()=>{if(c!=='KeyC'){if(hold&&on)press(c,false);b.classList.remove('on')}on=false};
+    on=true;press(c,true);if(!hold)press(c,false);b.classList.add('on')});
+  const end=()=>{if(hold&&on)press(c,false);b.classList.remove('on');on=false};
   b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)}
 $('#prompt').addEventListener('pointerdown',e=>{if(!touchOn())return;e.preventDefault();e.stopPropagation();press('KeyE',true);press('KeyE',false)});
 // the stick appears wherever the left thumb lands
@@ -20,5 +20,5 @@ view.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')return;
   else if(look&&e.pointerId===look.id){yaw-=(e.clientX-look.x)*.0062;pitch=clamp(pitch+(e.clientY-look.y)*.0045,-.5,1.05);look.x=e.clientX;look.y=e.clientY}});
 const lift=e=>{if(e.pointerId===stick.id)rest();if(look&&e.pointerId===look.id)look=null};
 for(const t of['pointerup','pointercancel','lostpointercapture'])view.addEventListener(t,lift);
-addEventListener('blur',()=>{rest();look=null;$('#pad [data-k=KeyC]').classList.remove('on')});
+addEventListener('blur',()=>{rest();look=null});
 for(const t of['gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});

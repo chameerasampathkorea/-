@@ -58,7 +58,7 @@ button:hover{background:#efbd5c}button:focus-visible{outline:3px solid #fff;outl
 #knob{position:absolute;left:32px;top:32px;width:52px;height:52px;border-radius:50%;background:#eedfbdaa}
 .touch.on.busy #pad,.touch.on.busy #stick,.touch.on.intro #pad,.touch.on.intro #stick{display:none}
 #pad button{position:fixed;touch-action:none;padding:0;border-radius:50%;width:58px;height:58px;font-size:14px;line-height:1.15;background:#1b130cb8;color:var(--paper);border:2px solid #eedfbd88}#pad button.on{background:var(--gold);color:var(--ink)}
-#pad .hit{width:80px;height:80px;font-size:18px;background:#8c2f1bd9}
+#pad #low.low{background:var(--gold);color:var(--ink)}#pad .hit{width:80px;height:80px;font-size:18px;background:#8c2f1bd9}
 #pad .top{width:auto;height:40px;min-width:44px;padding:0 10px;border-radius:6px;position:static;font-size:14px}
 #tops{position:fixed;right:calc(124px + env(safe-area-inset-right));top:12px;display:flex;gap:6px}
 #pad .b1{right:calc(22px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}#pad .b2{right:calc(114px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}#pad .b3{right:calc(104px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}#pad .b4{right:calc(32px + env(safe-area-inset-right));bottom:calc(114px + env(safe-area-inset-bottom))}#pad .b5{font-size:12px;right:calc(182px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
@@ -80,11 +80,11 @@ button:hover{background:#efbd5c}button:focus-visible{outline:3px solid #fff;outl
   <div class="hud" id="heatbox" hidden><b>සෝදිසිය</b><span id="heat"></span></div>
   <div class="hud" id="bars"><span id="who"></span><span id="rs"></span><div class="bar" id="hp"><i></i></div><div class="bar" id="stam"><i></i></div></div>
   <div class="hud" id="boss" hidden>ග්‍රේසන්<div class="bar"><i></i></div></div>
-  <div class="hud" id="keys"><kbd>F</kbd> පහර &nbsp;<kbd>G</kbd> ගල් &nbsp;<kbd>Q</kbd> ආවරණය &nbsp;<kbd>Space</kbd> මඟහැරීම<br><kbd>C</kbd> නැමෙන්න &nbsp;<kbd>E</kbd> කතා / නගින්න &nbsp;<kbd>H</kbd> අශ්වයා<br><kbd>T</kbd> චරිතය &nbsp;<kbd>M</kbd> සිතියම &nbsp;<kbd>J</kbd> සටහන් &nbsp;<kbd>N</kbd> ශබ්දය</div>
+  <div class="hud" id="keys"><kbd>F</kbd> පහර &nbsp;<kbd>G</kbd> ගල් &nbsp;<kbd>Q</kbd> ආවරණය &nbsp;<kbd>Space</kbd> මඟහැරීම<br><kbd>C</kbd> <span id="lowkey">නැමෙන්න</span> &nbsp;<kbd>E</kbd> කතා / නගින්න &nbsp;<kbd>H</kbd> අශ්වයා<br><kbd>T</kbd> චරිතය &nbsp;<kbd>M</kbd> සිතියම &nbsp;<kbd>J</kbd> සටහන් &nbsp;<kbd>N</kbd> ශබ්දය</div>
   <div class="hud" id="place"></div><div class="hud" id="toast" hidden></div><div class="hud" id="prompt" hidden></div>
 </div>
 <div id="stick"><div id="knob"></div></div>
-<div id="pad"><button class="hit b1" data-k="KeyF">පහර</button><button class="b2" data-k="KeyG">ගල්</button><button class="b3" data-k="KeyQ" data-hold>ආවරණ</button><button class="b4" data-k="Space">පනින්න</button><button class="b5" data-k="KeyC">නැමෙන්න</button>
+<div id="pad"><button class="hit b1" data-k="KeyF">පහර</button><button class="b2" data-k="KeyG">ගල්</button><button class="b3" data-k="KeyQ" data-hold>ආවරණ</button><button class="b4" data-k="Space">පනින්න</button><button class="b5" id="low" data-k="KeyC">නැමෙන්න</button>
 <div id="tops"><button class="top" data-k="KeyH">අශ්වයා</button><button class="top" data-k="KeyT">චරිතය</button><button class="top" data-k="KeyM">සිතියම</button><button class="top" data-k="KeyJ">සටහන්</button></div></div>
 <div id="tourbox"><canvas id="tour" width="900" height="600"></canvas><button id="skip">හැඳින්වීම මඟහරින්න</button></div>
 <div id="card" hidden><small></small><b></b></div><div id="fade"></div>
@@ -113,7 +113,7 @@ window.TOUCH=/[?&]touch/.test(location.search)||matchMedia('(pointer:coarse)').m
 const say=t=>{const b=$('#play');b.textContent=t};
 const load=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=()=>no(new Error(f));document.body.append(s)});
 (async()=>{const t=document.createElement('canvas');if(!t.getContext('webgl2'))return say('මේ බ්‍රවුසරයට 3D සහාය නැහැ. Chrome හෝ Safari අලුත් කරන්න');
-  const L=['lib/three.min','js/map-data','js/lines','js/core','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/touch','js/main'];
+  const L=['lib/three.min','js/map-data','js/lines','js/novoice','js/core','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/talk','js/touch','js/main'];
   for(let i=0;i<L.length;i++){try{await load(L[i]+'.js')}catch{await new Promise(r=>setTimeout(r,1500));await load(L[i]+'.js?again')}if($('#play').disabled)say(`පූරණය වෙමින්… ${Math.round((i+1)/L.length*100)}%`);await new Promise(r=>setTimeout(r))}
 })().catch(e=>{console.error(e);say('පූරණය වුණේ නැහැ. පිටුව නැවත පූරණය කරන්න')});
 </script>

@@ -1,7 +1,7 @@
 /* ---------- state ---------- */
 const S={started:false,busy:true,cine:false,mission:0,running:false,heat:0,calm:0,rupees:0,over:false,shake:0,locked:false};
 const P={x:0,z:55,y:0,rot:Math.PI,speed:0,hp:100,since:9,bow:false,who:'sirimal',mount:null,atk:0,combo:0,struck:false,dodge:0,dx:0,dz:0,stone:0,charge:0,stam:1};
-const NAMES={sirimal:'සිරිමල්',menika:'මැණිකා',disawe:'මඩුවන්වෙල දිසාව',guard:'මුරකාරයා',amma:'කුඹුක ළඟ අම්මා',subaris:'සුබේරිස්',grayson:'ග්‍රේසන්',thug:'මැරයා',narrator:'කතන්දරකාරයා',nona:'සෙලෙස්තිනා නෝනා',villager:'ගම්වැසියා',villagerf:'ගම්වැසි කාන්තාව'};
+const NAMES={sirimal:'සිරිමල්',menika:'මැණිකා',disawe:'මඩුවන්වෙල දිසාව',guard:'මුරකාරයා',amma:'කුඹුක ළඟ අම්මා',subaris:'සුබේරිස්',grayson:'ග්‍රේසන්',thug:'මැරයා',narrator:'කතන්දරකාරයා',nona:'සෙලෙස්තිනා නෝනා',villager:'ගම්වැසියා',villagerf:'ගම්වැසි කාන්තාව',villager2:'ගම්වැසියා',villagerf2:'ගම්වැසි කාන්තාව'};
 const keys={};let yaw=0,pitch=.2,first=false,drag=false,camD=4,near=null,blockT=0,T=0;
 const $h=(s,v)=>{const e=$(s);if(e.hidden!==v)e.hidden=v},$t=(s,v)=>{const e=$(s);if(e.textContent!==v)e.textContent=v};
 const stick={x:0,y:0,id:null};
@@ -62,7 +62,7 @@ function thinkAlly(a,dt){
   if(!e&&d<1.6){a.speed=0;return}if(!e&&d>45){a.x=P.x-Math.sin(P.rot)*3;a.z=P.z-Math.cos(P.rot)*3}
   a.speed=e?5.2:Math.min(6.4,d*1.6);a.rot=turn(a.rot,w,dt*9);let dx=Math.sin(w),dz=Math.cos(w);if(a.side>0){a.side-=dt;[dx,dz]=[dz*a.sgn,-dx*a.sgn]}if(!step(a,dx*a.speed*dt,dz*a.speed*dt,1.12)&&!(a.side>0)){a.side=.7;a.sgn=Math.random()<.5?1:-1}
 }
-function thinkVillager(a,dt){if(a.chatT>0&&a.state!=='flee'){a.chatT-=dt;a.speed=0;a.rot=turn(a.rot,Math.atan2(P.x-a.x,P.z-a.z),dt*6);return}if(a.state==='flee'){a.speed=5;const w=Math.atan2(a.x-P.x,a.z-P.z);a.rot=turn(a.rot,w,dt*6);step(a,Math.sin(a.rot)*5*dt,Math.cos(a.rot)*5*dt);return}
+function thinkVillager(a,dt){if(a.chatT>0&&barking&&a.state!=='flee'){a.chatT-=dt;a.speed=0;a.rot=turn(a.rot,Math.atan2(P.x-a.x,P.z-a.z),dt*6);return}if(a.state==='flee'){a.speed=5;const w=Math.atan2(a.x-P.x,a.z-P.z);a.rot=turn(a.rot,w,dt*6);step(a,Math.sin(a.rot)*5*dt,Math.cos(a.rot)*5*dt);return}
   if(!a.path)return;const w=a.path[a.pi];if(!w){a.path.reverse();a.pi=1;return}const X=w[0]+a.off,Z=w[1]+a.off*.5,d=Math.hypot(X-a.x,Z-a.z);if(d<1){a.pi++;return}if(dist(a)<2.4&&!P.mount){a.speed=0;a.rot=turn(a.rot,Math.atan2(P.x-a.x,P.z-a.z),dt*5);return}a.speed=1.25;a.rot=turn(a.rot,Math.atan2(X-a.x,Z-a.z),dt*4);step(a,(X-a.x)/d*1.25*dt,(Z-a.z)/d*1.25*dt)}
 /* a rider who follows the roads (the chase) */
 function thinkRider(a,dt){const w=a.path[a.pi];if(!w){a.arrived=true;a.speed=0;return}const d=Math.hypot(w[0]-a.x,w[1]-a.z);if(d<5){a.pi++;return}const q=dist(a);let top=clamp(14.6-(q-22)*.09,8.6,16);if(a.stun>0){a.stun-=dt;top*=.75}a.speed+=(top-a.speed)*Math.min(1,dt*1.3);a.rot=turn(a.rot,Math.atan2(w[0]-a.x,w[1]-a.z),dt*4.5);a.x+=Math.sin(a.rot)*a.speed*dt;a.z+=Math.cos(a.rot)*a.speed*dt}
@@ -97,14 +97,14 @@ function barricade(x,z,rot){const g=new THREE.Group();g.position.set(x,terrain(x
 function smash(c){if(c.broken)return;c.broken=true;c.p.dead=true;sfx.smash();S.shake=.35;spark(c.x,terrain(c.x,c.z)+1,c.z,26,3);scene.remove(c.g);S.smashed=(S.smashed||0)+1}
 
 /* ---------- controls ---------- */
-addEventListener('keydown',e=>{if(e.repeat&&!e.code.startsWith('Arrow'))return;keys[e.code]=true;if(!S.started)return;if(e.code.startsWith('Arrow')||['Space','Tab'].includes(e.code))e.preventDefault();
+addEventListener('keydown',e=>{if(e.repeat&&!e.code.startsWith('Arrow'))return;if(e.code==='KeyC'){if(S.started&&!S.busy&&!S.over&&!P.mount)keys.KeyC=!keys.KeyC;return}keys[e.code]=true;if(!S.started)return;if(e.code.startsWith('Arrow')||['Space','Tab'].includes(e.code))e.preventDefault();
   if(talking){if(['KeyE','Enter','Space'].includes(e.code)){e.preventDefault();talking()}return}
   if(!$('#court').hidden){const n=+e.key;if(n>=1&&n<=3)$('#cards').children[n-1].click();return}
   if(e.code==='KeyJ')return toggle('#journal');if(e.code==='KeyM')return toggle('#atlas');if(e.code==='Escape'){for(const s of['#journal','#atlas'])if(!$(s).hidden)toggle(s);return}
   if(e.code==='KeyN'){mute=!mute;if(voice)voice.muted=mute;toast(mute?'ශබ්දය වසා ඇත':'ශබ්දය ඇත')}
   if(S.busy||S.over)return;
   if(e.code==='KeyV')first=!first;if(e.code==='KeyF')attack();if(e.code==='KeyG')throwStone();if(e.code==='KeyT')swap();if(e.code==='KeyH')whistle();if(e.code==='Space')dodge();if(e.code==='KeyE'){if(near)near.go();else if(P.mount==='horse')dismount()}});
-addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+addEventListener('keyup',e=>{if(e.code!=='KeyC')keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const view=$('#view');view.addEventListener('contextmenu',e=>e.preventDefault());
 view.addEventListener('pointerdown',e=>{if(!S.started||e.pointerType==='touch'||S.busy)return;if(document.pointerLockElement){e.button===2?throwStone():attack();return}drag=true;try{view.requestPointerLock()?.catch?.(()=>{})}catch{}});addEventListener('pointerup',()=>drag=false);
 addEventListener('pointermove',e=>{if(!S.started||e.pointerType==='touch'||!(drag||document.pointerLockElement))return;yaw-=e.movementX*.0030;pitch=clamp(pitch+e.movementY*.0025,-.5,1.05)});
@@ -126,7 +126,7 @@ function swap(){if(S.locked)return toast('දැන් මාරු වෙන්
 const allyModel=w=>{const p=person(w==='menika'?HERO.menika:HERO.sirimal);arm(p,'staff');return p};
 const HERO={sirimal:{sash:0x2f4f6b},menika:{coat:0x9c2f3f,cloth:0x3b2f55,sash:0xd8b25a,skin:0x74492f}};
 function whistle(){if(P.mount)return;if(!horse.open)return toast('දැන් අශ්වයා ළඟ නැහැ');sfx.whistle();if(dist(horse)>14){const n=nodes.filter(n=>{const d=Math.hypot(n.x-P.x,n.z-P.z);return d<60&&d>5}).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(n&&Math.hypot(n.x-P.x,n.z-P.z)<dist(horse)){horse.x=n.x;horse.z=n.z}}horse.come=true}
-function mount(k){P.mount=k;P.speed=0;P.charge=0;const m=k==='horse'?horse:tusker;P.x=m.x;P.z=m.z;P.rot=m.rot;sit(hero,true);horse.come=false;pitch=Math.max(pitch,.2)}
+function mount(k){keys.KeyC=false;P.mount=k;P.speed=0;P.charge=0;const m=k==='horse'?horse:tusker;P.x=m.x;P.z=m.z;P.rot=m.rot;sit(hero,true);horse.come=false;pitch=Math.max(pitch,.2)}
 function dismount(){const m=P.mount==='horse'?horse:tusker;sit(hero,false);P.mount=null;P.speed=0;for(const s of[1.2,-1.2,2,-2]){const x=m.x+Math.cos(m.rot)*s,z=m.z-Math.sin(m.rot)*s;if(!hitAt(x,z,groundY(x,z),1.7,.3)){P.x=x;P.z=z;break}}}
 function moveDir(){if(stick.id!==null&&!S.busy&&!S.cine){const L=Math.hypot(stick.x,stick.y);if(L<.18)return null;const f=-stick.y/L,r=stick.x/L,s=Math.sin(yaw),c=Math.cos(yaw);return [-s*f+c*r,-c*f-s*r]}const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),L=Math.hypot(f,r);if(!L||S.busy||S.cine)return null;const s=Math.sin(yaw),c=Math.cos(yaw);return [(-s*f+c*r)/L,(-c*f-s*r)/L]}
 function updatePlayer(dt){

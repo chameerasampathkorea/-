@@ -128,15 +128,14 @@ function makeFolk(){const SK=[0x7d5033,0x68412a,0x8a5c3c],CT=[0xf1ead9,0xc56a4a,
     if(k===2){A[1].rotation.x=-1.5;A[1].rotation.z=-.3}                                                               // pointing, talking
     if(k===3){p.up.rotation.x=.95;A[0].rotation.x=A[1].rotation.x=-1.2;mesh(new THREE.CylinderGeometry(.24,.17,.22,10),M({color:0xb08a4a}),0,.13,.55,p.g);compact(p.g)} // bent over a basket
     if(k===4){p.low.scale.y=.45;p.up.position.y=.5;p.feet.forEach(f=>f.rotation.x=-1.3);A[0].rotation.x=A[1].rotation.x=-.8}        // sitting
-    scene.remove(p.g);p.g.position.set(0,0,0);folkG.push({g:freeze(p.g),sit:k===4,look:{woman,coat:CT[i%7],cloth:CL[i%5],skin:SK[i%3]}});free3(p.g)}
-  const add=(x,z,rot,kind=Math.floor(rnd()*18))=>{if(hitAtBuild(x,z))return;const f=folkG[kind],m=new THREE.Mesh(f.g,figM),s=rr(.92,1.06);m.position.set(x,groundY(x,z),z);m.scale.setScalar(s);m.rotation.y=rot;m.castShadow=true;m.visible=false;scene.add(m);folk.push({m,x,z,rot,look:f.look,ph:rnd()*6,t:Math.floor(rnd()*TALK.length)})};
+    scene.remove(p.g);p.g.position.set(0,0,0);folkG.push({g:freeze(p.g),sit:k===4,job:k,look:{woman,coat:CT[i%7],cloth:CL[i%5],skin:SK[i%3]}});free3(p.g)}
+  const add=(x,z,rot,kind=Math.floor(rnd()*18))=>{if(hitAtBuild(x,z))return;const f=folkG[kind],m=new THREE.Mesh(f.g,figM),s=rr(.92,1.06);m.position.set(x,groundY(x,z),z);m.scale.setScalar(s);m.rotation.y=rot;m.castShadow=true;m.visible=false;scene.add(m);folk.push({m,x,z,rot,look:f.look,job:f.job,ph:rnd()*6});rnd()};
   const hitAtBuild=(x,z)=>solids.some(s=>x>s.x0-.3&&x<s.x1+.3&&z>s.z0-.3&&z<s.z1+.3&&s.y1>groundY(x,z)+.3);
   for(const [x,z] of hutSpots){add(x+rr(-1.5,1.5),z+rr(3.9,4.6),rr(-.6,.6));if(rnd()<.55){const X=x+rr(-5,5),Z=z+rr(6,8),r=rnd()*6;add(X,Z,r);add(X+Math.sin(r)*1.1,Z+Math.cos(r)*1.1,r+Math.PI)}}
   for(const [x,z,r,k] of[[-9,27,1,3],[12,29,-1,1],[-12,20,.5,0],[24,20,2,2],[25.2,20.6,-1.2,5],[-4,-6,0,4],[5,2,3,1],[15,-7.6,3,3],[-15,8.6-4.2,0,3],[31,-26,2,1],[30,-37,1,3],[-30,12,1.6,4],[-28.6,12.4,-1.5,2],[4,55,3.6,0],[-5,52,2.2,8],[-20,21,0,7],[34,17,3,11]])add(x,z,r,k);
   const D=MAP.sites.den;for(const [x,z,r] of[[-5.3,-1,1.57],[-4,-2.4,0],[-4,.5,3.14],[5.3,-1,-1.57],[4,.5,3.14],[-9,9,.6],[-7.8,10,-2.4],[10,9,-.6],[6,12,3],[-3,13,2.6]])add(D.x+x,D.z+z,r);
   const K=MAP.sites.kraal;for(let i=0;i<10;i++){const a=i*.63;add(K.x+Math.cos(a)*42,K.z+Math.sin(a)*42,Math.atan2(-Math.cos(a),-Math.sin(a)))}
   let n=0;for(let i=0;i<4000&&n<70;i++){const x=rr(MAP.x0+60,200),z=rr(MAP.z0+60,300),d=roadDist(x,z);if(d<8||d>26||noise(Math.floor((x-MAP.x0)/100)*100/160+MAP.x0/160+9,(Math.floor((z-MAP.z0)/100)*100+MAP.z0)/160)<=.36||realHeight(x,z)<590)continue;add(x,z,rnd()*6,[3,9,15,1][n%4]);n++}}
-const TALK=['ආයුබෝවන්! වලව්වේ අලුත් ලියන මහත්තයා නේද?','දාදු කඩේට යන්න එපා මහත්තයෝ. ගෙවල් දොරවල් නැතිවෙනවා.','පනාමුර අලි අල්ලන දවසට මුළු ගමම යනවා.','මේ පාර දිගේ ගියොත් කොලොන්නට යන්න පුළුවන්.','සූරියකන්දේ උදේට මීදුම, කිසි දෙයක් පේන්නේ නෑ.','දිසාව හාමුදුරුවන්ගේ දොරටුවෙන් නැමිලා තමයි යන්න ඕනේ.','කරත්තේ ඇඹිලිපිටියට යන්න දවසක් යනවා.','මේ අවුරුද්දේ වැස්ස හොඳයි, කුඹුරු සරුයි.','අශ්වයෙක් පිට ගියොත් ඉක්මනට යන්න පුළුවන්.'];
 function showFolk(x,z,t){for(const f of folk){if(f.gone)continue;const d=Math.abs(f.x-x)+Math.abs(f.z-z),v=d<TUNE.folk*1.3&&Math.hypot(f.x-x,f.z-z)<TUNE.folk;f.m.visible=v;if(v){f.m.castShadow=d<30;f.m.rotation.y=f.rot+Math.sin(t*.5+f.ph)*.22;f.m.rotation.z=Math.sin(t*1.1+f.ph)*.018}}}
 /* ---------- roads as a graph, for routes and riders ---------- */
 const nodes=[];

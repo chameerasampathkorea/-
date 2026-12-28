@@ -46,7 +46,8 @@ function tick(dt){
   const danger=foes().filter(a=>a.state==='chase'&&dist(a)<60).length+(actors.some(a=>a.kind==='rider'&&a.speed>2)?2:0);if(!paused){danger?drums(S.boss||danger>3?1:.7):calm(dt)}
   if(Math.random()<dt*(hour>18.8||hour<5.5?.8:.3))(hour>18.8||hour<5.5?cricket:bird)();
 }
-function hud(dt){document.body.classList.toggle('busy',S.busy||S.cine||S.over||!!talking);hpEl.style.width=Math.max(0,P.hp)+'%';$('#stam i').style.width=P.stam*100+'%';$h('#stam',P.mount!=='horse');$('#hurt').style.opacity=Math.max(P.hp<30?.35:0,$('#hurt').style.opacity-dt*1.4);
+let lowShown=false;
+function hud(dt){if(lowShown!==!!keys.KeyC){lowShown=!!keys.KeyC;const t=lowShown?'නැගිටින්න':'නැමෙන්න';$t('#low',t);$t('#lowkey',t);$('#low').classList.toggle('low',lowShown)}document.body.classList.toggle('busy',S.busy||S.cine||S.over||!!talking);hpEl.style.width=Math.max(0,P.hp)+'%';$('#stam i').style.width=P.stam*100+'%';$h('#stam',P.mount!=='horse');$('#hurt').style.opacity=Math.max(P.hp<30?.35:0,$('#hurt').style.opacity-dt*1.4);
   const h=Math.ceil(S.heat-.01);$t('#heat','●'.repeat(Math.max(0,h))+'○'.repeat(5-Math.max(0,h)));$h('#heatbox',h<=0);$t('#rs','රු. '+S.rupees);$h('#boss',!S.boss);if(S.boss)bossEl.style.width=Math.max(0,S.boss.hp/S.boss.max*100)+'%';
   const tc=touchOn(),m=S.busy||S.over?'':blockT>0?(tc?'නැමී යන්න':'<kbd>C</kbd> ඔබාගෙන නැමී යන්න'):near?(tc?near.label:`<kbd>E</kbd> ${near.label}`):'',p=$('#prompt');if(p.dataset.m!==m){p.dataset.m=m;p.innerHTML=m;p.hidden=!m}
   if(toastT>0&&(toastT-=dt)<=0)$h('#toast',true);
