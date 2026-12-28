@@ -1,14 +1,14 @@
 /* ---------- telling the story ---------- */
 // {F} in a text becomes the key on a computer and the button's name on a phone
 const BTN={F:'පහර',G:'ගල්',Q:'ආවරණ',C:'නැමෙන්න',E:'(මැද බොත්තම)',J:'සටහන්',M:'සිතියම',H:'අශ්වයා',Space:'පනින්න',Shift:'(දණ්ඩ දුරට)'};
-const touchOn=()=>document.body.classList.contains('touch'),kb=t=>t.replace(/\{(\w+)\}/g,(m,k)=>touchOn()?BTN[k][0]==='('?BTN[k]:`[${BTN[k]}]`:k==='E'||k==='C'||k==='H'||k==='M'||k==='J'?`(${k})`:k);
+const touchOn=()=>document.body.classList.contains('touch'),kb=t=>t.replace(/\{(\w+)\}/g,(m,k)=>touchOn()?BTN[k][0]==='('?BTN[k]:`[${BTN[k]}]`:k==='E'||k==='C'||k==='H'||k==='M'||k==='J'?`(${k})`:k).replace(/(\S+) \[\1\]/g,'[$1]');
 const CANCEL=Symbol('cancel');let run=0,waits=[],talking=null,barkQ=[],barking=false,goalAt=null,goalR=0,way=null,actions=[];
 const alive=id=>{if(id!==run)throw CANCEL};
 const until=f=>{const id=run;return new Promise((ok,no)=>waits.push({f,id,ok,no}))};
 const pause=s=>{const t=T+s;return until(()=>T>t)};
 function pump(){for(const w of [...waits]){if(w.id!==run){waits.splice(waits.indexOf(w),1);w.no(CANCEL)}else if(w.f()){waits.splice(waits.indexOf(w),1);w.ok()}}}
 function subtitle(id){const l=LINES[id];$t('#sub b',NAMES[l[0]]);$t('#sub p',l[1])}
-async function talk(...ids){const id=run;S.busy=S.cine=true;barkQ=[];for(const k of ids){subtitle(k);$h('#sub',false);$h('#sub small',false);await new Promise(ok=>{const end=()=>{talking=null;hush();ok()};talking=end;speak(k,()=>setTimeout(()=>talking===end&&end(),350))});if(id!==run)break}$h('#sub',true);S.busy=S.cine=false;alive(id)}
+async function talk(...ids){const id=run;S.busy=S.cine=true;barkQ=[];barking=false;for(const k of ids){subtitle(k);$h('#sub',false);$h('#sub small',false);await new Promise(ok=>{const end=()=>{talking=null;hush();ok()};talking=end;speak(k,()=>setTimeout(()=>talking===end&&end(),350))});if(id!==run)break}$h('#sub',true);S.busy=S.cine=false;alive(id)}
 function bark(...ids){barkQ.push(...ids);if(barking||talking)return;const go=()=>{const k=barkQ.shift();if(!k||talking){barking=false;if(!talking)$h('#sub',true);return}barking=true;subtitle(k);$h('#sub',false);$h('#sub small',true);speak(k,()=>setTimeout(go,250))};go()}
 function goal(t,at=null,r=0){$t('#goal span',kb(t));$h('#goal',!t);goalAt=at;goalR=r;gpsT=0}
 let toastT=0;function toast(t){$t('#toast',kb(t));$h('#toast',false);toastT=3}
@@ -127,7 +127,7 @@ const END=MISSIONS.length;
 async function play(i){run++;const id=run;reset();S.mission=i;S.running=true;S.over=false;save();const m=MISSIONS[i];try{card(`මෙහෙයුම ${i+1}`,m.name).catch(()=>{});await m.play();alive(id);S.rupees+=m.pay;S.mission=i+1;S.running=false;save();$h('#card',true);
     if(i<END-1)await card('මෙහෙයුම සාර්ථකයි',`රු. ${m.pay}`,2.6);tidy();if(m.chain)play(i+1);else free()}catch(e){if(e!==CANCEL)throw e}}
 function tidy(){dropPrisoner();for(const s of['#court','#dice','#choice'])$(s).hidden=true;for(const a of [...actors])if(!a.fixed)remove(a);actions=[];S.locked=S.mission<2;horse.open=true;S.quiet=S.noLaw=S.pillion=false;S.boss=null;for(const l of Object.values(LEAF))l.o.visible=false}
-function reset(){$h('#card',true);if(P.mount)dismount();tidy();barkQ=[];hush();talking=null;$h('#sub',true);P.hp=100;P.since=9;P.atk=0;P.dodge=0;S.heat=0;S.busy=S.cine=false;S.over=false;goal('')}
+function reset(){$h('#card',true);if(P.mount)dismount();tidy();barkQ=[];barking=false;hush();talking=null;$h('#sub',true);P.hp=100;P.since=9;P.atk=0;P.dodge=0;S.heat=0;S.busy=S.cine=false;S.over=false;goal('')}
 function free(){run++;S.running=false;const i=S.mission;S.locked=false;horse.open=true;heroes.sirimal.kind||arm(heroes.sirimal,'staff');hourGoal=i>=END?8:hourGoal;const m=MISSIONS[i];if(!m){goal('පළාතේ නිදහසේ සැරිසරන්න. සිතියම {M}');return}const p=m.at();goal(`ඊළඟ මෙහෙයුම: ${m.name}. අශ්වයා {H}`,p,5);const id=run;until(()=>Math.hypot(P.x-p.x,P.z-p.z)<(P.mount?9:5)&&S.heat<=0).then(()=>id===run&&play(i),()=>{})}
 function fail(t,why=''){if(S.over||!S.started)return;$t('#fail p',why);S.over=true;S.busy=true;sfx.fail();document.exitPointerLock?.();$t('#fail h1',t);setTimeout(()=>{$('#fail').hidden=false;$('#retry').focus()},900)}
 function save(){try{localStorage.setItem('walawwa2',JSON.stringify({m:S.mission,r:S.rupees,v:villages.filter(v=>v.seen).map(v=>v.n)}))}catch{}}
@@ -135,8 +135,10 @@ function saved(){try{const n=JSON.parse(localStorage.getItem('walawwa2'));if(n)r
 
 /* small things to look at round the house */
 const SEE=[[41.2,1.6,1.5,'කුඩා රඳවා ගැනීමේ කුටියක්.'],[-36,2,2,'"GOOD LUCK 1905". පින්කම් සහ දානමාන පැවැත්වූ ආගමික මණ්ඩපය.'],[-17,-1.5,1.7,'වික්ටෝරියා රැජින. අමුත්තන්ට එය පාගන්නම සිදු වේ.'],[-13,-1.5,1.6,'ස්ටර්ලින් පවුම් ලකුණ. නෙදර්ලන්තයෙන් ගෙනා බිඳුණු ටයිල් වලින් හදලා.'],[4.2,-15,1.7,'දිසාවගේ සිතුවම. 1844 උපන්. මිනිස්සු ඔහුට "කළු කුමාරයා" කියනවා.'],[11,51,2.2,'දොරටුව අසල පැරණි බෝ ගස.'],[42.5,-29,2.6,'හීලෑ අලියෙක්. පනාමුර ඇත්ගාලෙන් ආවේ.']];
+// villagers answer aloud, a man or a woman, with the words on screen
+function chat(o,woman){o.t=((o.t??Math.floor(Math.random()*9))+1)%TALK.length;if(P.who==='menika'&&o.t<2)o.t=2;bark((woman?'w':'v')+(o.t+1))}
 function findNear(){near=null;if(S.busy||S.over)return;let b=9;const all=[...actions];if(!P.mount){for(const [x,z,r,t] of SEE)all.push({x,z,r,label:'බලන්න',go:()=>toast(t)});if(horse.open)all.push({x:horse.x,z:horse.z,r:3.8,label:'අශ්වයා පිට නගින්න',go:()=>mount('horse')})}
-  if(!P.mount&&!actors.some(a=>a.kind==='runner'||a.foe&&!a.down&&a.state==='chase'&&dist(a)<30))for(const f of folk)if(!f.gone&&f.m.visible&&Math.abs(f.x-P.x)<2&&Math.abs(f.z-P.z)<2)all.push({x:f.x,z:f.z,r:1.9,label:'ගම්වැසියා සමඟ කතා කරන්න',go(){f.t=(f.t+1)%TALK.length;f.rot=Math.atan2(P.x-f.x,P.z-f.z);toast(TALK[f.t])}});
+  if(!P.mount&&!barking&&!actors.some(a=>a.kind==='runner'||a.foe&&!a.down&&a.state==='chase'&&dist(a)<30)){for(const a of actors)if(a.walker&&a.state!=='flee'&&!a.down&&dist(a)<2.6)all.push({x:a.x,z:a.z,r:2.6,label:'ගම්වැසියා සමඟ කතා කරන්න',go(){a.chatT=5;chat(a,a.look.woman)}});for(const f of folk)if(!f.gone&&f.m.visible&&Math.abs(f.x-P.x)<2&&Math.abs(f.z-P.z)<2)all.push({x:f.x,z:f.z,r:1.9,label:'ගම්වැසියා සමඟ කතා කරන්න',go(){f.rot=Math.atan2(P.x-f.x,P.z-f.z);chat(f,f.look.woman)}})}
   for(const o of all){if(P.mount&&!o.main)continue;const d=Math.hypot(o.x-P.x,o.z-P.z)/(o.r+(P.mount?2:0));if(d<1){const s=d*(o.main?.2:1);if(s<b){b=s;near=o}}}if(near&&P.mount){const n=near;near={label:n.label,go(){if(P.mount==='horse')dismount();n.go()}}}}
 
 /* ---------- the introduction: fly over the country while the map shows where ---------- */

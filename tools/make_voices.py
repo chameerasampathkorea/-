@@ -15,6 +15,8 @@ CAST={'disawe':('Algenib','an old, proud Kandyan chieftain, deep gravelly voice,
 'amma':('Gacrux','a kind elderly village grandmother, soft and slow'),
 'narrator':('Sulafat','a warm, wise storyteller introducing an old legend, calm and clear'),
 'nona':('Leda','a glamorous, sly middle-aged woman who runs a gambling house, teasing and theatrical'),
+'villager':('Algieba','a friendly middle-aged village farmer chatting with a passer-by, warm and unhurried'),
+'villagerf':('Sulafat','a cheerful village woman chatting with a passer-by, lively and warm'),
 'thug':('Algenib','a rough village thug, shouting')}
 def post(model,body):
     r=urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',json.dumps(body).encode(),{'x-goog-api-key':key,'Content-Type':'application/json'})
