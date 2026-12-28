@@ -15,6 +15,14 @@ function calm(dt){if(!ac||mute)return;flute-=dt;if(flute<0){flute=7+Math.random(
 const QUIET='data:audio/wav;base64,UklGRuQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YcAAAACA'+'gICA'.repeat(63)+'gIA=';
 const player=new Audio();player.preload='auto';player.setAttribute('playsinline','');let sayN=0;
 function unlock(){if(voice)return;const n=sayN;player.muted=false;player.src=QUIET;player.play().then(()=>{if(n===sayN){player.pause()}}).catch(()=>{})}
-function speak(id,onend){const n=++sayN;let done=false;const f=()=>{if(!done&&n===sayN){done=true;onend()}},silent=()=>setTimeout(f,1200+LINES[id][1].length*55);voice=player;player.onended=f;player.onerror=silent;player.muted=mute;player.src='audio/'+id+'.mp3';player.play().catch(silent)}
-const hush=()=>{sayN++;player.pause();voice=null};
+/* a voice that has not started in time, or gets stuck, never holds up the story: the words stay long enough to read */
+let lateVoices=0,watchT=0;
+function speak(id,onend){const n=++sayN;let done=false,quiet=false;clearInterval(watchT);
+  const f=()=>{if(!done&&n===sayN){done=true;clearInterval(watchT);onend()}},read=1200+LINES[id][1].length*55,t0=performance.now();
+  const silent=()=>{if(quiet||done||n!==sayN)return;quiet=true;clearInterval(watchT);setTimeout(f,Math.max(500,read-(performance.now()-t0)))};
+  if(NOVOICE.has(id)){voice=null;player.pause();return silent()}
+  voice=player;player.onended=f;player.onerror=silent;player.muted=mute;player.src='audio/'+id+'.mp3';player.play().catch(silent);
+  let at=0,still=0;watchT=setInterval(()=>{if(n!==sayN||done)return clearInterval(watchT);if(document.hidden)return;const c=player.currentTime;if(c>at){at=c;still=0;lateVoices=0;return}
+    still+=250;if(still>=(at?2500:lateVoices?1200:2500)){lateVoices++;player.onended=player.onerror=null;player.pause();silent()}},250)}
+const hush=()=>{sayN++;clearInterval(watchT);player.pause();voice=null};
 addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running')ac.resume()});document.addEventListener('visibilitychange',()=>{if(document.hidden){player.pause();ac&&ac.suspend()}else{ac&&ac.resume();if(voice)player.play().catch(()=>{})}});

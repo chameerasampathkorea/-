@@ -124,7 +124,7 @@ const MISSIONS=[
   S.busy=true;document.exitPointerLock?.();$t('#stats',`රුපියල් ${S.rupees+300} · ගම් ${villages.filter(v=>v.seen).length} / ${villages.length} සොයාගත්තා`);$('#end').hidden=false;
 }}];
 const END=MISSIONS.length;
-async function play(i){run++;const id=run;reset();S.mission=i;S.running=true;S.over=false;save();const m=MISSIONS[i];try{card(`මෙහෙයුම ${i+1}`,m.name).catch(()=>{});await m.play();alive(id);S.rupees+=m.pay;S.mission=i+1;S.running=false;save();$h('#card',true);
+async function play(i){want([...voicesOf(i),...voicesOf(i+1)]);run++;const id=run;reset();S.mission=i;S.running=true;S.over=false;save();const m=MISSIONS[i];try{card(`මෙහෙයුම ${i+1}`,m.name).catch(()=>{});await m.play();alive(id);S.rupees+=m.pay;S.mission=i+1;S.running=false;save();$h('#card',true);
     if(i<END-1)await card('මෙහෙයුම සාර්ථකයි',`රු. ${m.pay}`,2.6);tidy();if(m.chain)play(i+1);else free()}catch(e){if(e!==CANCEL)throw e}}
 function tidy(){dropPrisoner();for(const s of['#court','#dice','#choice'])$(s).hidden=true;for(const a of [...actors])if(!a.fixed)remove(a);actions=[];S.locked=S.mission<2;horse.open=true;S.quiet=S.noLaw=S.pillion=false;S.boss=null;for(const l of Object.values(LEAF))l.o.visible=false}
 function reset(){keys.KeyC=false;$h('#card',true);if(P.mount)dismount();tidy();barkQ=[];barking=false;hush();talking=null;$h('#sub',true);P.hp=100;P.since=9;P.atk=0;P.dodge=0;S.heat=0;S.busy=S.cine=false;S.over=false;goal('')}

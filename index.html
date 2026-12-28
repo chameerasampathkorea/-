@@ -62,7 +62,7 @@ button:hover{background:#efbd5c}button:focus-visible{outline:3px solid #fff;outl
 .row{display:flex;gap:12px;flex-wrap:wrap}.ph{display:none}.touch .ph{display:block}summary{cursor:pointer;color:var(--gold);font-size:16px;padding:8px 0}
 @media(max-height:500px){#scene{height:84%}#ltop{top:3vh}#ltop p{font-size:16px;margin:0}#lbox{bottom:8px}#wait{font-size:18px;margin:2px 0 0}#track{padding-top:46px}#ele{width:66px;margin-left:0}#step{margin-top:4px;font-size:14px}#tip{margin-top:0;min-height:1.6em;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#ele,.lg{animation:none}}
-#pad,#stick,#rotate{display:none}
+#offline{color:#a9cf7a}#pad,#stick,#rotate{display:none}
 #tour,#tourbox{display:none}body.intro #tourbox{display:block;position:fixed;right:max(20px,env(safe-area-inset-right));top:20px;z-index:3;text-align:right}body.intro #tour{display:block;width:min(46vw,560px);max-height:62vh;object-fit:contain;border:3px solid #5b3a20;border-radius:6px;margin-bottom:10px}body.intro #hud{display:none}
 #skip{font-size:16px;padding:10px 20px}
 #picks{display:grid;gap:10px}#dicepic{display:flex;gap:16px;margin:10px 0 16px}#dice button+button{margin-left:10px}#dice button:disabled{opacity:.5}
@@ -127,6 +127,7 @@ button:hover{background:#efbd5c}button:focus-visible{outline:3px solid #fff;outl
   <p id="rotate">දුරකථනය හරස් අතට හරවා සෙල්ලම් කරන්න.</p>
   <p class="pc"><kbd>W A S D</kbd> ඇවිදින්න &nbsp;<kbd>Shift</kbd> දුවන්න &nbsp;<kbd>මූසිකය</kbd> වටපිට බලන්න</p>
   <p class="ph">වම් ඇඟිල්ලෙන් ඇවිදින්න, දකුණු ඇඟිල්ලෙන් වටපිට බලන්න.</p>
+  <p id="offline" hidden>ගේම් එක මෙහි සුරැකුණා. සිග්නල් නැතත් සෙල්ලම් කරන්න පුළුවන්.</p>
   <details><summary>මේ කතාව ගැන</summary><p class="note">මේ ඉතිහාසයෙන් ආවේශ වූ ප්‍රබන්ධයක්. වලව්ව, දිසාව, ඇත්ගාල සහ ගම් සැබෑයි. සිරිමල්, මැණිකා, සුබේරිස්, ග්‍රේසන්, සෙලෙස්තිනා නෝනා, දාදු කඩය සහ සියලු දෙබස් නිර්මාණයක්. පාරවල් අද සිතියමෙන්, දිගින් දහයෙන් එකකට කුඩා කර ඇත.</p></details>
   <p class="note">සිතියම් දත්ත © OpenStreetMap contributors. කඳු උස: Terrain Tiles. හඬවල්: Gemini මගින් තැනූ කෘත්‍රිම හඬ.</p>
 </div></div>
@@ -142,7 +143,7 @@ button:hover{background:#efbd5c}button:focus-visible{outline:3px solid #fff;outl
 // Plain scripts in order, so the game also runs by double-clicking this file. Everything is in this folder; nothing is loaded from other sites.
 window.TOUCH=/[?&]touch/.test(location.search)||matchMedia('(pointer:coarse)').matches;window.$=s=>document.querySelector(s);
 if(TOUCH)document.body.classList.add('touch');
-const VER='5',FILES=['lib/three.min','js/map-data','js/lines','js/novoice','js/core','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/talk','js/touch','js/build'];
+const VER='6',FILES=['lib/three.min','js/map-data','js/lines','js/novoice','js/core','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/talk','js/net','js/touch','js/build'];
 const TIPS=['වලව්වේ මැද මිදුල් විසි එකක් තිබුණා කියලා කියනවා.',TOUCH?'දුරකථනය හරස් අතට හරවා සෙල්ලම් කරන්න.':'M ඔබලා සිතියම බලන්න.','හඬ ඇහෙන්න ශබ්දය වැඩි කරන්න.','වවුල්පනේ ගුහාව ඇතුළේ දිය ඇල්ලක් තියෙනවා.','ගම්වැසියන් සමඟ කතා කරන්න. එක එක ගමට එක එක කතාවක්.','මහ දිසාවට කිව්වේ කළු කුමාරයා කියලා.','වැදගත් අයට පහර දුන්නොත් මෙහෙයුම අසාර්ථකයි.'];
 let tipN=0;const tipIt=()=>$('#tip').textContent=TIPS[tipN++%TIPS.length];tipIt();const tipT=setInterval(tipIt,4000);
 const progress=(p,t)=>{$('#bar i').style.transform=`scaleX(${p})`;$('#walker').style.transform=`translateX(${p*100}%)`;$('#step b').textContent=Math.round(p*100)+'%';if(t)$('#step span').textContent=t};
@@ -158,6 +159,7 @@ const load=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.s
   for(let i=0;i<FILES.length;i++){await get(FILES[i]);progress((i+1)/FILES.length*.55,'ගොනු ගේනවා');await pause0()}
   for(let i=0;i<BUILD.length;i++){progress(.55+.4*i/BUILD.length,BUILD[i][0]);await pause0();BUILD[i][1]()}
   progress(.96,'අන්තිම සූදානම');await pause0();await get('js/main');progress(1,'ලෑස්තියි!');clearInterval(tipT);clearTimeout(slow);
+  setTimeout(()=>saveGame((saved()||{}).m||0),400);
   setTimeout(()=>{$('#loader').classList.add('done');setTimeout(()=>$('#loader').remove(),1000)},650);
 })().catch(e=>{console.error(e);clearTimeout(slow);clearInterval(tipT);trouble('පූරණය වුණේ නැහැ. අන්තර්ජාලය බලලා නැවත උත්සාහ කරන්න')});
 </script>

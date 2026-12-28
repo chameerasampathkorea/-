@@ -33,7 +33,7 @@ def do(job):
             pcm=b''.join(base64.b64decode(p['inlineData']['data']) for p in d['candidates'][0]['content']['parts'] if 'inlineData' in p)
             a=np.frombuffer(pcm[:len(pcm)//2*2],'<i2');open(f'{RAW}/{who}_{ids[0]}.pcm','wb').write(a.tobytes())
             for k,x in zip(ids,cut(a,[L[k][1] for k in ids])):
-                subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-','-af','loudnorm=I=-17:TP=-2','-ar','24000','-b:a','64k',f'audio/{k}.mp3'],input=x.tobytes(),check=True)
+                subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar','24000','-ac','1','-i','-','-af','loudnorm=I=-17:TP=-2','-ar','24000','-b:a','32k',f'audio/{k}.mp3'],input=x.tobytes(),check=True)
             return f'{who} {ids[0]}+{len(ids)}: ok {m} {len(a)/24000:.1f}s'
         except urllib.error.HTTPError as e: 
             t=e.read().decode();err+=f' {m}:{e.code} '+(t[t.find("limit:"):][:60] if 'limit:' in t else t[:160].replace('\n',' '))
