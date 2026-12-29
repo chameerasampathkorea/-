@@ -76,12 +76,12 @@ function great(x,z,h,spread,c){cyl(x,z,1.25,0,h,mat.bark,.7);for(let i=0;i<9;i++
 great(13,51,5.5,7,0x5f8a3a);great(24,-37.5,6,8.5,0x3f6b34);
 box(10.9,0,49.4,11.5,.5,52.6,mat.stone);
 for(const [x,z] of[[-14,34],[-26,31],[-42,35],[16,34],[30,30],[45,36],[-20,50],[-38,52],[34,53],[47,46],[-30,-24],[-46,-12],[-48,-34],[-14,-34],[-28,-42],[4,-28],[10,-44],[50,-20],[50,20],[-50,18],[-8,-42]])tree(x,z,rr(.8,1.25));
-function palm(x,z){const h=rr(7,10),l=rr(-1,1);beam([x,0,z],[x+l,h,z],.17,mat.bark);posts.push({x,z,r:.25});for(let i=0;i<11;i++){const g=new THREE.PlaneGeometry(.75,3.8,1,5),p=g.attributes.position;for(let k=0;k<p.count;k++){const t=(p.getY(k)+1.9)/3.8;p.setXYZ(k,p.getX(k)*(1-t*.8),Math.sin(t*2.6)*.9-t*1.5,t*3.5)}g.computeVertexNormals();const o=mesh(g,palmM,x+l,h,z);o.rotation.y=i*.571+rnd()*.2}}
-const palmM=M({color:0x5c7f38,side:2});for(const p of[[-9,38],[9,38],[-9,27],[9,27],[-25,10],[-26,-9],[25,-11],[48,2],[-46,8],[25,22],[-22,21]])palm(...p);
+function palm(x,z){const h=rr(7,10),l=rr(-1,1);beam([x,0,z],[x+l,h,z],.17,mat.bark);posts.push({x,z,r:.25});for(let i=0;i<11;i++){const o=mesh(frond(3.8+.4*(i%3),1.6,6,1.2-.7*(i%3)),palmM,x+l,h,z);o.rotation.y=i*.571+rnd()*.2}}
+const palmM=leafM({color:0x9fbf62});for(const p of[[-9,38],[9,38],[-9,27],[9,27],[-25,10],[-26,-9],[25,-11],[48,2],[-46,8],[25,22],[-22,21]])palm(...p);
 {const d=new THREE.Object3D(),T=new THREE.InstancedMesh(new THREE.CylinderGeometry(.65,1,1,7),mat.bark,trunks.length);trunks.forEach(([x,z,r,h],i)=>{d.position.set(x,h/2,z);d.scale.set(r,h,r);d.updateMatrix();T.setMatrixAt(i,d.matrix)});
- const B=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),mat.leaf,blobs.length);blobs.forEach(([x,y,z,s,c],i)=>{d.position.set(x,y,z);d.rotation.set(rnd()*6,rnd()*6,0);d.scale.set(s,s*.78,s);d.updateMatrix();B.setMatrixAt(i,d.matrix);B.setColorAt(i,c)});
+ const B=new THREE.InstancedMesh(mergeGeo(crownParts(0,0,0,1.05,1.05,1.05,LITE?12:20,1.15)),leafM({vertexColors:true}),blobs.length);blobs.forEach(([x,y,z,s,c],i)=>{d.position.set(x,y,z);d.rotation.set(rnd()*6,rnd()*6,0);d.scale.set(s,s*.78,s);d.updateMatrix();B.setMatrixAt(i,d.matrix);B.setColorAt(i,c.clone().multiplyScalar(2.1))});
  for(const o of[T,B]){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;scene.add(o)}
- const f=new THREE.InstancedMesh(new THREE.ConeGeometry(.05,.42,3),M({color:0x7b9445}),2600);let n=0;while(n<2600){const x=rr(-54,54),z=rr(-48,58);if(groundY(x,z)>0||Math.abs(x)<7.3&&z>14||z>15&&z<20||x>27&&x<42&&z>-41&&z<18)continue;d.position.set(x,.18,z);d.rotation.set(rr(-.3,.3),rnd()*6,rr(-.3,.3));d.scale.setScalar(rr(.6,1.3));d.updateMatrix();f.setMatrixAt(n++,d.matrix)}f.receiveShadow=true;scene.add(f);}
+ const f=new THREE.InstancedMesh(tuftGeo,grassM,2600);let n=0;while(n<2600){const x=rr(-54,54),z=rr(-48,58);if(groundY(x,z)>0||Math.abs(x)<7.3&&z>14||z>15&&z<20||x>27&&x<42&&z>-41&&z<18)continue;d.position.set(x,-.04,z);d.rotation.set(rr(-.3,.3)*.2,rnd()*6,rr(-.3,.3)*.2);d.scale.setScalar(rr(.6,1.3)*.62);d.updateMatrix();f.setMatrixAt(n++,d.matrix)}f.receiveShadow=true;scene.add(f);}
 
 
 }

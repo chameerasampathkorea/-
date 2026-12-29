@@ -143,7 +143,7 @@ button:hover{background:#efbd5c}button:focus-visible{outline:3px solid #fff;outl
 // Plain scripts in order, so the game also runs by double-clicking this file. Everything is in this folder; nothing is loaded from other sites.
 window.TOUCH=/[?&]touch/.test(location.search)||matchMedia('(pointer:coarse)').matches;window.$=s=>document.querySelector(s);
 if(TOUCH)document.body.classList.add('touch');
-const VER='6',FILES=['lib/three.min','js/map-data','js/lines','js/novoice','js/core','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/talk','js/net','js/touch','js/build'];
+const VER='7',FILES=['lib/three.min','js/map-data','js/lines','js/novoice','js/core','js/nature','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/talk','js/net','js/far','js/beasts','js/real','js/touch','js/build'];
 const TIPS=['වලව්වේ මැද මිදුල් විසි එකක් තිබුණා කියලා කියනවා.',TOUCH?'දුරකථනය හරස් අතට හරවා සෙල්ලම් කරන්න.':'M ඔබලා සිතියම බලන්න.','හඬ ඇහෙන්න ශබ්දය වැඩි කරන්න.','වවුල්පනේ ගුහාව ඇතුළේ දිය ඇල්ලක් තියෙනවා.','ගම්වැසියන් සමඟ කතා කරන්න. එක එක ගමට එක එක කතාවක්.','මහ දිසාවට කිව්වේ කළු කුමාරයා කියලා.','වැදගත් අයට පහර දුන්නොත් මෙහෙයුම අසාර්ථකයි.'];
 let tipN=0;const tipIt=()=>$('#tip').textContent=TIPS[tipN++%TIPS.length];tipIt();const tipT=setInterval(tipIt,4000);
 const progress=(p,t)=>{$('#bar i').style.transform=`scaleX(${p})`;$('#walker').style.transform=`translateX(${p*100}%)`;$('#step b').textContent=Math.round(p*100)+'%';if(t)$('#step span').textContent=t};
@@ -159,7 +159,7 @@ const load=f=>new Promise((ok,no)=>{const s=document.createElement('script');s.s
   for(let i=0;i<FILES.length;i++){await get(FILES[i]);progress((i+1)/FILES.length*.55,'ගොනු ගේනවා');await pause0()}
   for(let i=0;i<BUILD.length;i++){progress(.55+.4*i/BUILD.length,BUILD[i][0]);await pause0();BUILD[i][1]()}
   progress(.96,'අන්තිම සූදානම');await pause0();await get('js/main');progress(1,'ලෑස්තියි!');clearInterval(tipT);clearTimeout(slow);
-  setTimeout(()=>saveGame((saved()||{}).m||0),400);
+  loadLooks();setTimeout(()=>saveGame((saved()||{}).m||0),400);
   setTimeout(()=>{$('#loader').classList.add('done');setTimeout(()=>$('#loader').remove(),1000)},650);
 })().catch(e=>{console.error(e);clearTimeout(slow);clearInterval(tipT);trouble('පූරණය වුණේ නැහැ. අන්තර්ජාලය බලලා නැවත උත්සාහ කරන්න')});
 </script>

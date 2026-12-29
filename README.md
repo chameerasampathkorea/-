@@ -26,5 +26,6 @@ The walawwa, the Disawe, the Panamura elephant kraal, the villages and the shape
 
 - Map data © OpenStreetMap contributors, ODbL
 - Elevation: Terrain Tiles on AWS (Mapzen/Tilezen and its sources)
+- Bodies of the people: made with MPFB / MakeHuman base mesh (CC0), dressed, painted and reduced for this game
 - three.js r160, MIT licence (`lib/three.min.js`)
 - Voices are synthetic, made with Gemini

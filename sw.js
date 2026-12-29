@@ -1,7 +1,7 @@
 /* keeps the game on the phone, so it opens and plays without a signal.
    The version comes from index.html (sw.js?v=...). Raise VOICES only when an existing voice file changes. */
 const VER=new URL(location).searchParams.get('v'),CORE='game-'+VER,VOICES='voices-1';
-const FILES=['lib/three.min','js/map-data','js/lines','js/novoice','js/core','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/talk','js/net','js/touch','js/build','js/main'];
+const FILES=['lib/three.min','js/map-data','js/lines','js/novoice','js/core','js/nature','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/talk','js/net','js/far','js/beasts','js/real','js/touch','js/build','js/main'];
 const HOME=new URL('./index.html',location).href;
 addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CORE);
   // the page itself must belong to the same version as the files
@@ -21,4 +21,5 @@ async function page(req){const saved=await (await caches.open(CORE)).match(HOME)
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(e.request.mode==='navigate')return e.respondWith(page(e.request));
   if(/\/audio\/[\w-]+\.mp3$/.test(u.pathname))return e.respondWith(voice(e.request));
-  e.respondWith(caches.open(CORE).then(c=>c.match(e.request)).then(r=>r||fetch(e.request)))});
+  // the detailed people (js/m-*.js) are big: kept when they first arrive, so they never hold up the rest
+  e.respondWith((async()=>{const c=await caches.open(CORE),r=await c.match(e.request);if(r)return r;const q=await fetch(e.request);if(q.ok&&u.search==='?v='+VER&&/\/js\/m-\w+\.js$/.test(u.pathname))await c.put(e.request,q.clone());return q})())});

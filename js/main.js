@@ -3,7 +3,7 @@ heroes={sirimal:person(HERO.sirimal),menika:person(HERO.menika),rider:person(HER
 const fixed=(k,look,x,z,rot,s=1)=>{const a=spawn('npc',x,z,{look,rot,fixed:true,safe:true,always:true,vip:{disawe:'දිසාවට',guard:'මුරකාරයාට',amma:'අම්මාට'}[k]});a.p.g.scale.setScalar(s);return a};
 disawe=fixed('disawe',{coat:0x1d1a22,cloth:0xf4ecda,hat:0x8c2f1b,beard:true,skin:0x68412a,sash:0xc89a3c},1.6,-13.6,0,1.08);
 guard=fixed('guard',{coat:0x7a2e20,cloth:0xe9dcc0,skin:0x6d4229},3.2,46.4,0);arm(guard.p,'staff');
-amma=fixed('amma',{coat:0x9b4a32,cloth:0x9b4a32,skin:0x74492f,sash:0xd8b25a},25.6,-29,0);
+amma=fixed('amma',{woman:true,coat:0x9b4a32,cloth:0x9b4a32,skin:0x74492f,sash:0xd8b25a},25.6,-29,0);
 tame=makeElephant(1);tame.g.position.set(44,0,-28);tame.g.rotation.y=-2.2;
 horse={m:makeHorse(),x:5,z:68,y:0,rot:Math.PI/2,speed:0,open:true};
 for(let i=0;i<(LITE?3:7);i++)carts.push({m:makeCart(),driver:(()=>{const p=person(LOOK.villager());sit(p,true);p.low.scale.y=.55;return p})(),x:9999,z:9999,path:[],i:0});
@@ -56,7 +56,7 @@ function frame3(now){requestAnimationFrame(frame3);const dt=Math.min(.05,(now-la
   if(S.intro){T+=dt;const q=tourAt;if(q){const a=(T-q.t)*.07+.6,y=terrain(q.x,q.z);camera.position.set(q.x+Math.sin(a)*q.R,Math.max(y+q.H,terrain(q.x+Math.sin(a)*q.R,q.z+Math.cos(a)*q.R)+9),q.z+Math.cos(a)*q.R);camera.lookAt(q.x,y+3,q.z);if(frameN%2===0)drawTour()}updateActors(0);updateMounts(0)}else if(S.started){for(let k=0;k<(window.SPEED||1);k++)tick(dt);hud(dt)}else{T+=dt;const t=T*.03;camera.position.set(Math.sin(t)*30-70,34,118);camera.lookAt(10,4,0);P.x=0;hour=17.3;P.z=55}
   if((cullT-=dt)<0){cullT=.4;cullForest(P.x,P.z)}if(frameN%2)showFolk(P.x,P.z,T);tune(now)
   light(P.x,P.z);const c=S.started?P:{x:0,z:25,y:0};const snap=84/(LITE?1024:2048)*8;sun.target.position.set(Math.round(c.x/snap)*snap,c.y,Math.round(c.z/snap)*snap);sun.position.copy(sun.target.position).addScaledVector(sunDir,95);sky.position.copy(camera.position);
-  renderer.render(scene,camera);if(S.started&&!S.intro&&frameN%(LITE?4:2)===0)drawMap()}
+  if(LITE){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=frameN%2===0}dress(dt);WIND.value+=dt;moveGrass(S.started&&!S.intro?P.x:camera.position.x,S.started&&!S.intro?P.z:camera.position.z);renderer.render(scene,camera);if(S.started&&!S.intro&&frameN%(LITE?4:2)===0)drawMap()}
 
 /* ---------- start ---------- */
 const old=saved();if(old){S.rupees=old.r||0;for(const v of villages)if((old.v||[]).includes(v.n))v.seen=true}

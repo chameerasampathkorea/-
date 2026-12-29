@@ -7,6 +7,8 @@ function want(ids){if(!canSave)return;ids=ids.filter(k=>!NET.have.has(k));NET.qu
 async function pull(){if(NET.on||!NET.ready)return;NET.on=true;
   while(NET.queue.length){const k=NET.queue[0];try{const r=await fetch('audio/'+k+'.mp3',{priority:'low'});if(!r.ok)throw r.status;await r.arrayBuffer();NET.have.add(k);NET.queue=NET.queue.filter(q=>q!==k)}
     catch{await new Promise(r=>{const t=setTimeout(r,15000);addEventListener('online',()=>{clearTimeout(t);r()},{once:true})})}}
+  while(!NET.looks){try{for(const n of LOOKS){const r=await fetch(`js/m-${n}.js?v=${VER}`,{priority:'low'});if(!r.ok)throw r.status;await r.arrayBuffer()}NET.looks=true}catch{await new Promise(r=>setTimeout(r,15000))}}
+  if(NET.queue.length){NET.on=false;return pull()}
   NET.on=false;if(NET.all&&!NET.told){NET.told=true;offlineNote();if(S.started&&!NET.before)toast('මුළු ගේම් එකම සුරැකුණා. දැන් සිග්නල් නැතත් සෙල්ලම් කරන්න පුළුවන්')}}
 const offlineNote=()=>{const e=$('#offline');if(e){e.hidden=false}};
 async function saveGame(m){if(!canSave)return;try{
