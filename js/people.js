@@ -33,7 +33,7 @@ return beast('elephant',{g:ele,head:eHead,ears,trunk,legs,phase:0},[ele,eHead,..
 /* gives a person a staff, musket or torch in the right hand */
 function arm(p,kind){const h=p.arms[1].children[1];if(p.tool)p.tool.removeFromParent();p.tool=null;p.kind=kind;if(!kind)return;const g=new THREE.Group();g.position.y=-.27;h.add(g);p.tool=g;
   if(kind==='staff')mesh(new THREE.CylinderGeometry(.022,.026,1.75,7),mat.wood,0,0,.35,g).rotation.x=Math.PI/2;
-  if(kind==='gun'){mesh(new THREE.CylinderGeometry(.018,.02,1.15,7),mat.iron,0,0,.45,g).rotation.x=Math.PI/2;mesh(new THREE.BoxGeometry(.05,.1,.5),mat.wood,0,-.03,-.05,g)}
+  if(kind==='gun'){const c=(a,b,l,m,y,z)=>mesh(new THREE.CylinderGeometry(a,b,l,8),m,0,y,z,g).rotation.x=Math.PI/2;c(.011,.014,.78,mat.iron,.045,.56);c(.021,.026,.62,mat.wood,.02,.44);mesh(new THREE.BoxGeometry(.036,.05,.24),mat.iron,0,.035,.05,g);const s=mesh(new THREE.BoxGeometry(.042,.115,.36),mat.wood,0,-.045,-.25,g);s.rotation.x=.2;mesh(new THREE.BoxGeometry(.04,.055,.2),mat.wood,0,-.01,-.02,g);mesh(new THREE.BoxGeometry(.026,.05,.08),mat.iron,0,-.015,.1,g);const b=mesh(new THREE.SphereGeometry(.014,8,6),mat.iron,.05,.03,-.03,g);b.castShadow=false;mesh(new THREE.BoxGeometry(.006,.03,.012),mat.iron,0,.075,.92,g)}
   if(kind==='torch'){mesh(new THREE.CylinderGeometry(.025,.02,.8,7),mat.dark,0,0,.2,g).rotation.x=1.2;mesh(new THREE.ConeGeometry(.09,.28,7),flame,0,.2,.6,g)}}
 function makeHorse(color=0x6b3f22){
   const g=new THREE.Group();scene.add(g);const m=M({color}),dk=M({color:0x1c1310});const S=(r,x,y,z,a,b,c,p=g,q=m)=>{const o=mesh(new THREE.SphereGeometry(r,16,12),q,x,y,z,p);o.scale.set(a,b,c);return o};

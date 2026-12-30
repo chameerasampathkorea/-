@@ -1,1 +1,1 @@
-const NOVOICE=new Set(["f_udawalawe", "f_kolambageara", "f_embilipitiya", "f_sankhapala", "f_kumburugamuwa", "f_waulpane", "f_panamure", "f_kella", "f_walakada", "f_pupulaketiya", "f_dapane", "m_omalpe", "m_kempane", "m_dorapane", "m_ginnaliya", "m_urubokka", "m_walawwa3", "m_walawwa4", "m_kraal", "m_den", "m_work2a", "m_work2b", "m_work2c"]);
+const NOVOICE=new Set([]);

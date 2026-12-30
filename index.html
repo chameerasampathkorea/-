@@ -46,6 +46,9 @@ button:hover{background:#efbd5c}button:focus-visible{outline:3px solid #fff;outl
 #journal li{font-size:18px;line-height:1.6;margin-bottom:8px}
 #chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:14px 0 20px}#chapters button{font-size:16px;padding:10px 14px;background:#5b3a20;color:var(--paper);text-align:left}#chapters button:hover{background:#7a5427}
 #atlas canvas{display:block;border:3px solid #5b3a20;border-radius:6px;cursor:crosshair}#atlas>div{max-width:none;text-align:center}#atlas p{margin:10px 0 0;font-size:16px}
+#chapters p{grid-column:1/-1;margin:8px 0 0;color:var(--gold);font-size:17px}
+#aim,#ammo{display:none}.gun:not(.busy):not(.intro) #aim{display:block;position:fixed;left:50%;top:50%;pointer-events:none}#aim i{position:absolute;background:#fff6dc;box-shadow:0 0 3px #000}#aim i:nth-child(1){left:-1px;top:-14px;width:2px;height:8px}#aim i:nth-child(2){left:-1px;top:6px;width:2px;height:8px}#aim i:nth-child(3){left:-14px;top:-1px;width:8px;height:2px}#aim i:nth-child(4){left:6px;top:-1px;width:8px;height:2px}#aim.load{opacity:.35}#aim.hit i{animation:hit .3s}#aim.head i{animation:head .45s}@keyframes hit{from{background:#ff5b3a;transform:scale(1.8)}}@keyframes head{from{background:#ffd02a;transform:scale(2.6)}}
+.gun #ammo{display:block;left:22px;bottom:78px;font-size:24px;font-weight:600}#storm{left:50%;top:30%;transform:translateX(-50%);font-size:24px;font-weight:600;color:#cfe4ff;white-space:nowrap}
 #fail{background:#2a0c06d9;text-align:center}
 [hidden]{display:none!important}
 /* ---- waiting for the game to load ---- */
@@ -83,7 +86,8 @@ button:hover{background:#efbd5c}button:focus-visible{outline:3px solid #fff;outl
 .touch #place{right:0;left:0;text-align:center;bottom:150px;font-size:22px}.touch #boss{top:62px;width:210px}.touch #toast{top:30%;font-size:16px;max-width:50vw}
 .touch #sub{bottom:calc(12px + env(safe-area-inset-bottom));padding:10px 18px}.touch #sub p{font-size:17px;line-height:1.45}.touch #sub b{font-size:14px}.touch:not(.busy):not(.intro) #sub{bottom:auto;top:64px;width:min(330px,40vw);padding:6px 12px;pointer-events:none}.touch:not(.busy):not(.intro) #sub p{font-size:14px}
 @media(max-height:500px){.screen{padding:12px max(20px,env(safe-area-inset-left))}h1{font-size:30px;margin-bottom:6px}.screen p{font-size:16px;line-height:1.5;margin-bottom:9px}.note{font-size:13px!important}button{font-size:17px;padding:11px 22px}.cards{margin:8px 0;gap:7px}.cards button{font-size:15px;padding:8px 14px}#dicepic svg{width:66px;height:66px}body.intro #tour{max-height:56vh;width:auto;max-width:44vw}body.intro #tourbox{top:10px}}
-@media(orientation:portrait){.touch #tops{right:12px;top:122px;flex-wrap:wrap;justify-content:flex-end;max-width:150px}.touch #goal{max-width:58vw}.touch #heatbox{top:216px}.touch #prompt{bottom:230px;max-width:70vw}.touch #bars{bottom:auto;top:12px;left:12px;transform:none;width:58vw}.touch #goal{top:64px}.touch:not(.busy):not(.intro) #sub{top:255px;width:calc(100vw - 24px)}.touch #boss{top:240px}.touch #toast{max-width:88vw}.touch #pad .b5{right:22px;bottom:180px}body.intro #tour{width:calc(100vw - 40px);max-width:none;max-height:none}.touch #rotate{display:block}#start,#fail{place-items:start center}}
+#pad .b6{font-size:12px;right:calc(172px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));display:none}.armed #pad .b6{display:block}.gun #pad .b6{background:var(--gold);color:var(--ink)}#pad .b2,#pad .b3{font-size:13px}.touch.gun #ammo{left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));font-size:18px}.touch.gun #prompt{bottom:100px}
+@media(orientation:portrait){.touch.gun #ammo{bottom:150px}.touch #tops{right:12px;top:122px;flex-wrap:wrap;justify-content:flex-end;max-width:150px}.touch #goal{max-width:58vw}.touch #heatbox{top:216px}.touch #prompt{bottom:230px;max-width:70vw}.touch #bars{bottom:auto;top:12px;left:12px;transform:none;width:58vw}.touch #goal{top:64px}.touch:not(.busy):not(.intro) #sub{top:255px;width:calc(100vw - 24px)}.touch #boss{top:240px}.touch #toast{max-width:88vw}.touch #pad .b5{right:22px;bottom:180px}body.intro #tour{width:calc(100vw - 40px);max-width:none;max-height:none}.touch #rotate{display:block}#start,#fail{place-items:start center}}
 </style>
 </head>
 <body>
@@ -93,12 +97,12 @@ button:hover{background:#efbd5c}button:focus-visible{outline:3px solid #fff;outl
   <canvas class="hud" id="map" width="190" height="190"></canvas>
   <div class="hud" id="heatbox" hidden><b>සෝදිසිය</b><span id="heat"></span></div>
   <div class="hud" id="bars"><span id="who"></span><span id="rs"></span><div class="bar" id="hp"><i></i></div><div class="bar" id="stam"><i></i></div></div>
-  <div class="hud" id="boss" hidden>ග්‍රේසන්<div class="bar"><i></i></div></div>
-  <div class="hud" id="keys"><kbd>F</kbd> පහර &nbsp;<kbd>G</kbd> ගල් &nbsp;<kbd>Q</kbd> ආවරණය &nbsp;<kbd>Space</kbd> මඟහැරීම<br><kbd>C</kbd> <span id="lowkey">නැමෙන්න</span> &nbsp;<kbd>E</kbd> කතා / නගින්න &nbsp;<kbd>H</kbd> අශ්වයා<br><kbd>T</kbd> චරිතය &nbsp;<kbd>M</kbd> සිතියම &nbsp;<kbd>J</kbd> සටහන් &nbsp;<kbd>N</kbd> ශබ්දය</div>
-  <div class="hud" id="place"></div><div class="hud" id="toast" hidden></div><div class="hud" id="prompt" hidden></div>
+  <div class="hud" id="boss" hidden><span></span><div class="bar"><i></i></div></div>
+  <div class="hud" id="keys"><kbd>F</kbd> පහර &nbsp;<kbd>G</kbd> ගල් &nbsp;<kbd>X</kbd> තුවක්කුව &nbsp;<kbd>R</kbd> පුරවන්න &nbsp;<kbd>Q</kbd> ආවරණය &nbsp;<kbd>Space</kbd> මඟහැරීම<br><kbd>C</kbd> <span id="lowkey">නැමෙන්න</span> &nbsp;<kbd>E</kbd> කතා / නගින්න &nbsp;<kbd>H</kbd> අශ්වයා<br><kbd>T</kbd> චරිතය &nbsp;<kbd>M</kbd> සිතියම &nbsp;<kbd>J</kbd> සටහන් &nbsp;<kbd>N</kbd> ශබ්දය</div>
+  <div class="hud" id="place"></div><div id="aim"><i></i><i></i><i></i><i></i></div><div class="hud" id="ammo"></div><div class="hud" id="storm" hidden>ගිගුරුම! දැන් වෙඩි තියන්න</div><div class="hud" id="toast" hidden></div><div class="hud" id="prompt" hidden></div>
 </div>
 <div id="stick"><div id="knob"></div></div>
-<div id="pad"><button class="hit b1" data-k="KeyF">පහර</button><button class="b2" data-k="KeyG">ගල්</button><button class="b3" data-k="KeyQ" data-hold>ආවරණ</button><button class="b4" data-k="Space">පනින්න</button><button class="b5" id="low" data-k="KeyC">නැමෙන්න</button>
+<div id="pad"><button class="hit b1" data-k="KeyF" data-hold>පහර</button><button class="b2" data-k="KeyG">ගල්</button><button class="b3" data-k="KeyQ" data-hold>ආවරණ</button><button class="b4" data-k="Space">පනින්න</button><button class="b5" id="low" data-k="KeyC">නැමෙන්න</button><button class="b6" data-k="KeyX">තුවක්කුව</button>
 <div id="tops"><button class="top" data-k="KeyH">අශ්වයා</button><button class="top" data-k="KeyT">චරිතය</button><button class="top" data-k="KeyM">සිතියම</button><button class="top" data-k="KeyJ">සටහන්</button></div></div>
 <div id="tourbox"><canvas id="tour" width="900" height="600"></canvas><button id="skip">හැඳින්වීම මඟහරින්න</button></div>
 <div id="card" hidden><small></small><b></b></div><div id="fade"></div>
@@ -123,7 +127,7 @@ button:hover{background:#efbd5c}button:focus-visible{outline:3px solid #fff;outl
 <div class="screen" id="start"><div>
   <h1>කළු කුමාරයාගේ වලව්ව</h1>
   <p>1905, කොලොන්න. ලියන මහත්තයෙක්, ඇත් පන්නයෙකුගේ දුවක්, සහ හොරකම් කළ සන්නසක්.</p>
-  <p class="row"><button id="play" disabled>කතාව අරඹන්න</button><button id="cont" hidden></button></p>
+  <p class="row"><button id="play" disabled>කතාව අරඹන්න</button><button id="cont" hidden></button><button id="guns"></button></p>
   <p id="rotate">දුරකථනය හරස් අතට හරවා සෙල්ලම් කරන්න.</p>
   <p class="pc"><kbd>W A S D</kbd> ඇවිදින්න &nbsp;<kbd>Shift</kbd> දුවන්න &nbsp;<kbd>මූසිකය</kbd> වටපිට බලන්න</p>
   <p class="ph">වම් ඇඟිල්ලෙන් ඇවිදින්න, දකුණු ඇඟිල්ලෙන් වටපිට බලන්න.</p>
@@ -137,13 +141,13 @@ button:hover{background:#efbd5c}button:focus-visible{outline:3px solid #fff;outl
 <div class="screen" id="dice" hidden><div><h1 style="font-size:36px">දාදු කැට</h1><p id="dicemsg"></p><div id="dicepic"></div><button>ඔත්තේ</button><button>ඉරට්ටේ</button></div></div>
 <div class="screen" id="choice" hidden><div><h1 style="font-size:32px"></h1><p></p><div id="picks"></div></div></div>
 <div class="screen" id="fail" hidden><div><h1></h1><p></p><button id="retry">නැවත උත්සාහ කරන්න</button></div></div>
-<div class="screen" id="end" hidden><div><h1>හිස නමා ගියා</h1><p>ග්‍රේසන් මිටි දොරටුවෙන් නැමී පිටව ගියා. ගම් විස්සක ඔප්පු ආපසු ලැබුණා. රාජා දැන් කැලේ නිදහසේ.</p><p id="stats"></p><p class="note">ඇත්ත තොරතුරු: පනාමුර ඇත්ගාල දිසාවගේ කාලයේ ආරම්භ වූ බව කියැවේ. අන්තිම ඇත්ගාල 1950 දී පැවති අතර එහිදී ඇතෙකු මිය යාම රටම කැළඹීමට හේතු විය.</p><button data-close>පළාතේ නිදහසේ සැරිසරන්න</button></div></div>
+<div class="screen" id="end" hidden><div><h1></h1><p id="endp"></p><p id="stats"></p><p class="note" id="endn"></p><div class="row"><button id="more">තුවක්කු මෙහෙයුම් අරඹන්න</button><button data-close>පළාතේ නිදහසේ සැරිසරන්න</button></div></div></div>
 
 <script>
 // Plain scripts in order, so the game also runs by double-clicking this file. Everything is in this folder; nothing is loaded from other sites.
 window.TOUCH=/[?&]touch/.test(location.search)||matchMedia('(pointer:coarse)').matches;window.$=s=>document.querySelector(s);
 if(TOUCH)document.body.classList.add('touch');
-const VER='7',FILES=['lib/three.min','js/map-data','js/lines','js/novoice','js/core','js/nature','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/talk','js/net','js/far','js/beasts','js/real','js/touch','js/build'];
+const VER='8',FILES=['lib/three.min','js/map-data','js/lines','js/novoice','js/core','js/nature','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/talk','js/net','js/far','js/beasts','js/real','js/guns','js/touch','js/build'];
 const TIPS=['වලව්වේ මැද මිදුල් විසි එකක් තිබුණා කියලා කියනවා.',TOUCH?'දුරකථනය හරස් අතට හරවා සෙල්ලම් කරන්න.':'M ඔබලා සිතියම බලන්න.','හඬ ඇහෙන්න ශබ්දය වැඩි කරන්න.','වවුල්පනේ ගුහාව ඇතුළේ දිය ඇල්ලක් තියෙනවා.','ගම්වැසියන් සමඟ කතා කරන්න. එක එක ගමට එක එක කතාවක්.','මහ දිසාවට කිව්වේ කළු කුමාරයා කියලා.','වැදගත් අයට පහර දුන්නොත් මෙහෙයුම අසාර්ථකයි.'];
 let tipN=0;const tipIt=()=>$('#tip').textContent=TIPS[tipN++%TIPS.length];tipIt();const tipT=setInterval(tipIt,4000);
 const progress=(p,t)=>{$('#bar i').style.transform=`scaleX(${p})`;$('#walker').style.transform=`translateX(${p*100}%)`;$('#step b').textContent=Math.round(p*100)+'%';if(t)$('#step span').textContent=t};

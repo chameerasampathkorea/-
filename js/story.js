@@ -1,7 +1,7 @@
 /* ---------- telling the story ---------- */
 // {F} in a text becomes the key on a computer and the button's name on a phone
-const BTN={F:'පහර',G:'ගල්',Q:'ආවරණ',C:'නැමෙන්න',E:'(මැද බොත්තම)',J:'සටහන්',M:'සිතියම',H:'අශ්වයා',Space:'පනින්න',Shift:'(දණ්ඩ දුරට)'};
-const touchOn=()=>document.body.classList.contains('touch'),kb=t=>t.replace(/\{(\w+)\}/g,(m,k)=>touchOn()?BTN[k][0]==='('?BTN[k]:`[${BTN[k]}]`:k==='E'||k==='C'||k==='H'||k==='M'||k==='J'?`(${k})`:k).replace(/(\S+) \[\1\]/g,'[$1]');
+const BTN={F:'පහර',G:'ගල්',Q:'ආවරණ',C:'නැමෙන්න',E:'(මැද බොත්තම)',J:'සටහන්',M:'සිතියම',H:'අශ්වයා',Space:'පනින්න',Shift:'(දණ්ඩ දුරට)',X:'තුවක්කුව',Fire:'වෙඩි',Aim:'ඉලක්ක'},KEYNAME={Fire:'(වම් ක්ලික්)',Aim:'(දකුණු ක්ලික්)'};
+const touchOn=()=>document.body.classList.contains('touch'),kb=t=>t.replace(/\{(\w+)\}/g,(m,k)=>touchOn()?BTN[k][0]==='('?BTN[k]:`[${BTN[k]}]`:k==='E'||k==='C'||k==='H'||k==='M'||k==='J'||k==='X'?`(${k})`:KEYNAME[k]||k).replace(/(\S+) \[\1\]/g,'[$1]');
 const CANCEL=Symbol('cancel');let run=0,waits=[],talking=null,barkQ=[],barking=false,goalAt=null,goalR=0,way=null,actions=[];
 const alive=id=>{if(id!==run)throw CANCEL};
 const until=f=>{const id=run;return new Promise((ok,no)=>waits.push({f,id,ok,no}))};
@@ -121,16 +121,16 @@ const MISSIONS=[
   P.hp=100;await pause(1);const y=spawn('thug',0,30,{look:{coat:0xe6dcc2,cloth:0xcabf9f,skin:0xd9a584,hat:0xefe6cf,bun:false,sash:0x4a3320},hp:420,dmg:17,run:4.7,windup:.62,keep:true});y.name='ග්‍රේසන්';y.p.g.scale.setScalar(1.12);spawn('thug',4,33);spawn('thug',-4,33);
   await talk('y2');goal('ග්‍රේසන් පරදවන්න',y);S.boss=y;await until(()=>y.down);S.boss=null;for(const f of foes())f.leave=true;sfx.chime();await pause(1.2);
   y.down=0;y.foe=false;y.kind='npc';y.state='idle';y.hp=1;y.p.g.rotation.x=0;await talk('k10','d9','d10','s10');remove(y);remove(a);
-  S.busy=true;document.exitPointerLock?.();$t('#stats',`රුපියල් ${S.rupees+300} · ගම් ${villages.filter(v=>v.seen).length} / ${villages.length} සොයාගත්තා`);$('#end').hidden=false;
+  S.busy=true;document.exitPointerLock?.();endText('හිස නමා ගියා','ග්‍රේසන් මිටි දොරටුවෙන් නැමී පිටව ගියා. ගම් විස්සක ඔප්පු ආපසු ලැබුණා. රාජා දැන් කැලේ නිදහසේ.',`රුපියල් ${S.rupees+300} · ගම් ${villages.filter(v=>v.seen).length} / ${villages.length} සොයාගත්තා`,'ඇත්ත තොරතුරු: පනාමුර ඇත්ගාල දිසාවගේ කාලයේ ආරම්භ වූ බව කියැවේ. අන්තිම ඇත්ගාල 1950 දී පැවති අතර එහිදී ඇතෙකු මිය යාම රටම කැළඹීමට හේතු විය.');
 }}];
-const END=MISSIONS.length;
-async function play(i){want([...voicesOf(i),...voicesOf(i+1)]);run++;const id=run;reset();S.mission=i;S.running=true;S.over=false;save();const m=MISSIONS[i];try{card(`මෙහෙයුම ${i+1}`,m.name).catch(()=>{});await m.play();alive(id);S.rupees+=m.pay;S.mission=i+1;S.running=false;save();$h('#card',true);
-    if(i<END-1)await card('මෙහෙයුම සාර්ථකයි',`රු. ${m.pay}`,2.6);tidy();if(m.chain)play(i+1);else free()}catch(e){if(e!==CANCEL)throw e}}
-function tidy(){dropPrisoner();for(const s of['#court','#dice','#choice'])$(s).hidden=true;for(const a of [...actors])if(!a.fixed)remove(a);actions=[];S.locked=S.mission<2;horse.open=true;S.quiet=S.noLaw=S.pillion=false;S.boss=null;for(const l of Object.values(LEAF))l.o.visible=false}
+let END=MISSIONS.length;
+async function play(i){want([...voicesOf(i),...voicesOf(i+1)]);run++;const id=run;reset();S.mission=i;S.running=true;S.over=false;save();armFor(i>=3);const m=MISSIONS[i];try{card(i<PART2?`මෙහෙයුම ${i+1}`:`තුවක්කු මෙහෙයුම ${i-PART2+1} / ${END-PART2}`,m.name).catch(()=>{});await m.play();alive(id);S.rupees+=m.pay;S.mission=i+1;S.running=false;save();$h('#card',true);
+    if(i<END-1&&i!==PART2-1)await card('මෙහෙයුම සාර්ථකයි',`රු. ${m.pay}`,2.6);tidy();if(m.chain)play(i+1);else free()}catch(e){if(e!==CANCEL)throw e}}
+function tidy(){clearProps();dropPrisoner();for(const s of['#court','#dice','#choice'])$(s).hidden=true;for(const a of [...actors])if(!a.fixed)remove(a);actions=[];S.locked=S.mission<2;horse.open=true;S.quiet=S.noLaw=S.pillion=false;S.boss=null;S.dim=1;for(const l of Object.values(LEAF))l.o.visible=false}
 function reset(){keys.KeyC=false;$h('#card',true);if(P.mount)dismount();tidy();barkQ=[];barking=false;hush();talking=null;$h('#sub',true);P.hp=100;P.since=9;P.atk=0;P.dodge=0;S.heat=0;S.busy=S.cine=false;S.over=false;goal('')}
-function free(){run++;S.running=false;const i=S.mission;S.locked=false;horse.open=true;heroes.sirimal.kind||arm(heroes.sirimal,'staff');hourGoal=i>=END?8:hourGoal;const m=MISSIONS[i];if(!m){goal('පළාතේ නිදහසේ සැරිසරන්න. සිතියම {M}');return}const p=m.at();goal(`ඊළඟ මෙහෙයුම: ${m.name}. අශ්වයා {H}`,p,5);const id=run;until(()=>Math.hypot(P.x-p.x,P.z-p.z)<(P.mount?9:5)&&S.heat<=0).then(()=>id===run&&play(i),()=>{})}
+function free(){run++;S.running=false;const i=S.mission;if(!S.armed)armFor(true,false);S.locked=false;horse.open=true;heroes.sirimal.kind||arm(heroes.sirimal,'staff');hourGoal=i>=END?8:hourGoal;const m=MISSIONS[i];if(!m){goal('පළාතේ නිදහසේ සැරිසරන්න. සිතියම {M}');return}const p=m.at();goal(`ඊළඟ මෙහෙයුම: ${m.name}. අශ්වයා {H}`,p,5);const id=run;until(()=>Math.hypot(P.x-p.x,P.z-p.z)<(P.mount?9:5)&&S.heat<=0).then(()=>id===run&&play(i),()=>{})}
 function fail(t,why=''){if(S.over||!S.started)return;$t('#fail p',why);S.over=true;S.busy=true;sfx.fail();document.exitPointerLock?.();$t('#fail h1',t);setTimeout(()=>{$('#fail').hidden=false;$('#retry').focus()},900)}
-function save(){try{localStorage.setItem('walawwa2',JSON.stringify({m:S.mission,r:S.rupees,v:villages.filter(v=>v.seen).map(v=>v.n)}))}catch{}}
+function save(){try{const o=saved()||{},two=S.mission>PART2||S.mission===PART2&&S.running;localStorage.setItem('walawwa2',JSON.stringify({m:two?o.m||0:S.mission,m2:two?S.mission:o.m2||0,r:S.rupees,v:villages.filter(v=>v.seen).map(v=>v.n)}))}catch{}}
 function saved(){try{const n=JSON.parse(localStorage.getItem('walawwa2'));if(n)return n;const o=JSON.parse(localStorage.getItem('walawwa'));if(o&&o.m>=4)o.m+=2;return o}catch{return null}}
 
 /* small things to look at round the house */

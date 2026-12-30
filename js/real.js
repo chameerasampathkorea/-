@@ -26,6 +26,7 @@ class Body{
       const a=p.arms[i],r=a.rotation,fr=a.children[1].rotation,hold=i&&p.kind;q1.setFromEuler(e.set(r.x,r.y,r.z+s.sg*.01));s.up.quaternion.copy(q1).multiply(s.U);
       q2.setFromEuler(e.set(fr.x-(.22+1.33*Math.max(0,amp-.7)+.12*Math.min(1,amp)+(hold?.35:0)),fr.y,fr.z));q1.multiply(q2).multiply(s.F);s.lo.quaternion.copy(s.up.quaternion).invert().multiply(q1);
       const c=hold?1.05:.16+.5*Math.max(0,amp-.6);for(const k of s.curl)k.quaternion.setFromAxisAngle(s.ax,s.sg*c)});
+    if(p.kind==='gun')level(p,.57+1.33*Math.max(0,amp-.7)+.12*Math.min(1,amp));
     if(p.tool&&p.tool.parent!==this.grip){this.grip.add(p.tool);p.tool.position.set(0,0,0)}}
 }
 const QS=[QT(),QT()],ES=new THREE.Euler(),SPINE=['spine_01','spine_02','spine_03'];

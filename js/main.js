@@ -20,7 +20,7 @@ function drawMap(){const g=mg,s=P.mount?.62:1.5,R=95;g.clearRect(0,0,190,190);g.
   if(Math.hypot(P.x,P.z)<190){g.fillStyle='#b5714f';for(const f of floors)if(Math.abs(f.x0)<60&&Math.abs(f.z0)<60)g.fillRect(f.x0,f.z0,f.x1-f.x0,f.z1-f.z0);g.fillStyle='#d9bd8a';g.fillRect(-7,-8,14,12);g.fillStyle='#2f6b75';g.fillRect(33,-40,8,7);g.fillStyle='#2a1a10';for(const b of houseSolids)g.fillRect(b.x0,b.z0,Math.max(.5,b.x1-b.x0),Math.max(.5,b.z1-b.z0))}
   g.strokeStyle='#2a1a10';g.lineWidth=1.5;g.beginPath();g.arc(KR.x,KR.z,24,0,7);g.stroke();g.strokeRect(BG.x-10,BG.z-9,20,14);
   if(gps.length){g.strokeStyle='#ffcf4a';g.lineWidth=5;g.globalAlpha=.85;g.beginPath();gps.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();g.globalAlpha=1}
-  for(const a of actors)if(!a.down&&(a.foe||a.kind==='rider'||a.kind==='ally'))icon(g,a.x,a.z,3.4/s,a.kind==='ally'?'#7fd0ff':a.law?'#5b8cff':'#ff5b45');if(horse.open&&!P.mount)icon(g,horse.x,horse.z,3.6/s,'#c98f5a');
+  for(const a of actors)if(!a.down&&(a.foe||a.kind==='rider'||a.kind==='ally'||a.kind==='cart'))icon(g,a.x,a.z,3.4/s,a.kind==='ally'||a.kind==='cart'?'#7fd0ff':a.law?'#5b8cff':'#ff5b45');if(horse.open&&!P.mount)icon(g,horse.x,horse.z,3.6/s,'#c98f5a');
   const t=target();if(t){const dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz),k=Math.min(1,(R-9)/s/d);icon(g,P.x+dx*k,P.z+dz*k,5.5/s,way?'#e98bff':'#ffd257')}
   g.restore();g.save();g.translate(R,R);g.rotate(yaw-P.rot+Math.PI);g.fillStyle='#fff';g.strokeStyle='#2a1a10';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-9);g.lineTo(6,7);g.lineTo(0,3);g.lineTo(-6,7);g.closePath();g.fill();g.stroke();g.restore()}
 function drawAtlas(){const c=$('#atlas canvas'),g=c.getContext('2d'),k=Math.min(innerWidth*.94/W,innerHeight*.8/HH),dpr=Math.min(2,devicePixelRatio);c.style.width=W*k+'px';c.style.height=HH*k+'px';c.width=W*k*dpr;c.height=HH*k*dpr;g.scale(k*dpr,k*dpr);g.translate(-MAP.x0,-MAP.z0);g.drawImage(atlas,MAP.x0,MAP.z0,W,HH);if(gps.length){g.strokeStyle='#ffcf4a';g.lineWidth=8;g.beginPath();gps.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()}
@@ -28,7 +28,7 @@ function drawAtlas(){const c=$('#atlas canvas'),g=c.getContext('2d'),k=Math.min(
   icon(g,0,0,11,'#d9a441');lab('වලව්ව',0,0,'#ffd257');icon(g,KR.x,KR.z,11,'#d9a441');lab('ඇත්ගාල',KR.x,KR.z,'#ffd257');for(const v of villages){icon(g,v.x,v.z,5,v.seen?'#f3e3b8':'#8d8371');lab(v.si,v.x,v.z,v.seen?'#fff8e2':'#d3c7a6')}const t=target();if(t)icon(g,t.x,t.z,13,way?'#e98bff':'#ffd257','!');icon(g,P.x,P.z,12,'#fff')}
 $('#atlas canvas').onclick=e=>{const r=e.target.getBoundingClientRect(),x=MAP.x0+(e.clientX-r.left)/r.width*W,z=MAP.z0+(e.clientY-r.top)/r.height*HH;way=way&&Math.hypot(way.x-x,way.z-z)<40?null:{x,z};gpsT=0;updateGps();drawAtlas()};
 function updateGps(){const t=target();gps=t&&Math.hypot(t.x-P.x,t.z-P.z)>70?route(P.x,P.z,t.x,t.z):[];if(gps.length)gps.unshift([P.x,P.z])}
-function journal(){$('#clues').replaceChildren(...(S.running&&S.mission===0?notes:[$('#goal span').textContent]).map(c=>{const li=document.createElement('li');li.textContent=c;return li}));const top=Math.max(S.mission,(saved()||{}).best||0);$('#chapters').replaceChildren(...MISSIONS.map((m,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${m.name}`;b.onclick=()=>{$('#journal').hidden=true;S.busy=false;play(i)};return b}))}
+function journal(){$('#clues').replaceChildren(...(S.running&&S.mission===0?notes:[$('#goal span').textContent]).map(c=>{const li=document.createElement('li');li.textContent=c;return li}));const top=Math.max(S.mission,(saved()||{}).best||0);$('#chapters').replaceChildren(...MISSIONS.flatMap((m,i)=>{const b=document.createElement('button'),h=i===0||i===PART2?[document.createElement('p')]:[];if(h[0])h[0].textContent=i?'දෙවන කොටස: තුවක්කු මෙහෙයුම්':'පළමු කොටස: සන්නස';b.textContent=`${i<PART2?i+1:i-PART2+1}. ${m.name}`;b.onclick=()=>{$('#journal').hidden=true;S.busy=false;play(i)};return [...h,b]}))}
 
 /* ---------- beacon over the goal ---------- */
 const beacon=new THREE.Mesh(new THREE.CylinderGeometry(1,1,40,20,1,true),new THREE.MeshBasicMaterial({color:0xffb020,transparent:true,opacity:.13,side:2,depthWrite:false,fog:false,toneMapped:false,blending:THREE.AdditiveBlending}));beacon.visible=false;scene.add(beacon);
@@ -37,7 +37,7 @@ const beacon=new THREE.Mesh(new THREE.CylinderGeometry(1,1,40,20,1,true),new THR
 let last=performance.now(),frameN=0,placeName='',cullT=0,hpEl=$('#hp i'),bossEl=$('#boss i');
 function tick(dt){
   T+=dt;const paused=['#journal','#atlas','#court','#fail','#end','#dice','#choice'].some(s=>!$(s).hidden);
-  pump();if(!paused){if(!S.over){updatePlayer(dt);updateActors(dt);law(dt)}updateMounts(dt);streetLife(dt);updateBits(dt);findNear()}
+  pump();if(!paused){if(!S.over){updatePlayer(dt);updateActors(dt);law(dt)}updateMounts(dt);streetLife(dt);updateBits(dt);gunWorld(dt);findNear()}
   hour+=clamp(hourGoal-hour,-dt*.5,dt*.12);if(!S.running&&S.mission>=END)hourGoal=hour=(hour+dt*.02)%24;
   updateCamera(dt);const t=target(),bt=S.running||way||S.mission<END?t:null;beacon.visible=!!bt&&Math.hypot(bt.x-P.x,bt.z-P.z)>4&&!bt.p;if(beacon.visible){beacon.position.set(bt.x,groundY(bt.x,bt.z)+19,bt.z);const s=goalR&&!way?goalR*.6:1.2+Math.sin(T*3)*.1;beacon.scale.set(s,1,s)}
   if(way&&Math.hypot(way.x-P.x,way.z-P.z)<14){way=null;gpsT=0}
@@ -47,7 +47,7 @@ function tick(dt){
 }
 let lowShown=false;
 function hud(dt){if(lowShown!==!!keys.KeyC){lowShown=!!keys.KeyC;const t=lowShown?'නැගිටින්න':'නැමෙන්න';$t('#low',t);$t('#lowkey',t);$('#low').classList.toggle('low',lowShown)}document.body.classList.toggle('busy',S.busy||S.cine||S.over||!!talking);hpEl.style.width=Math.max(0,P.hp)+'%';$('#stam i').style.width=P.stam*100+'%';$h('#stam',P.mount!=='horse');$('#hurt').style.opacity=Math.max(P.hp<30?.35:0,$('#hurt').style.opacity-dt*1.4);
-  const h=Math.ceil(S.heat-.01);$t('#heat','●'.repeat(Math.max(0,h))+'○'.repeat(5-Math.max(0,h)));$h('#heatbox',h<=0);$t('#rs','රු. '+S.rupees);$h('#boss',!S.boss);if(S.boss)bossEl.style.width=Math.max(0,S.boss.hp/S.boss.max*100)+'%';
+  const h=Math.ceil(S.heat-.01);$t('#heat','●'.repeat(Math.max(0,h))+'○'.repeat(5-Math.max(0,h)));$h('#heatbox',h<=0);$t('#rs','රු. '+S.rupees);$h('#boss',!S.boss);if(S.boss)$t('#boss span',S.boss.name||''),bossEl.style.width=Math.max(0,S.boss.hp/S.boss.max*100)+'%';
   const tc=touchOn(),m=S.busy||S.over?'':blockT>0?(tc?'නැමී යන්න':'<kbd>C</kbd> ඔබාගෙන නැමී යන්න'):near?(tc?near.label:`<kbd>E</kbd> ${near.label}`):'',p=$('#prompt');if(p.dataset.m!==m){p.dataset.m=m;p.innerHTML=m;p.hidden=!m}
   if(toastT>0&&(toastT-=dt)<=0)$h('#toast',true);
   const t=target(),d=t?Math.hypot(t.x-P.x,t.z-P.z):0;$t('#far',t&&d>25?`${Math.round(d)} m`:'');
@@ -66,7 +66,9 @@ function tune(now){if(document.hidden||!S.started||S.intro){tuneT=0;return}if(!t
 view.addEventListener('webglcontextlost',e=>{e.preventDefault();$t('#fail h1','ග්‍රැෆික්ස් නැවතුණා');$t('#fail p','පිටුව නැවත පූරණය කරන්න. ඔබේ ප්‍රගතිය සුරැකී ඇත.');$('#fail').hidden=false;$('#retry').onclick=()=>location.reload()});
 const go=async i=>{$('#start').hidden=true;$('#hud').hidden=false;document.body.classList.add('on');S.started=true;document.activeElement.blur();audioOn();fullscreen();arm(heroes.sirimal,i>0?'staff':null);if(i===0)await intro();if(i>=END){S.mission=END;reset();put(0,66,Math.PI/2);hour=hourGoal=8;free()}else play(i)};
 $('#play').disabled=false;$('#play').onclick=()=>go(0);
-if(old&&old.m>0){$('#cont').hidden=false;$('#cont').textContent=old.m>=END?'නිදහසේ සැරිසරන්න':`දිගටම: ${MISSIONS[old.m].name}`;$('#cont').onclick=()=>go(old.m)}
+if(old&&old.m>0){const free=old.m>=PART2;$('#cont').hidden=false;$('#cont').textContent=free?'නිදහසේ සැරිසරන්න':`දිගටම: ${MISSIONS[old.m].name}`;$('#cont').onclick=()=>go(free?END:old.m)}
+{const n=old&&old.m2>=PART2&&old.m2<END?old.m2:PART2;$('#guns').textContent=n>PART2?`තුවක්කු මෙහෙයුම ${n-PART2+1}: ${MISSIONS[n].name}`:'තුවක්කු මෙහෙයුම් 10';$('#guns').onclick=()=>go(n)}
+$('#more').onclick=()=>{$('#end').hidden=true;S.busy=false;play(PART2)};
 $('#sub').onclick=()=>talking&&talking();
 $('#retry').onclick=()=>{$('#fail').hidden=true;S.over=false;if(S.running)play(S.mission);else{reset();const v=villages.filter(v=>v.road).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];put(...v.road);S.rupees=Math.max(0,S.rupees-50);free()}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{b.closest('.screen').hidden=true;S.busy=false});

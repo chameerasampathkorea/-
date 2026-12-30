@@ -20,7 +20,7 @@ On a phone, turn it sideways. "Add to Home Screen" opens it like an app.
 
 ## Real and invented
 
-The walawwa, the Disawe, the Panamura elephant kraal, the villages and the shape of the land are real. The story, Sirimal, Menika, Subaris, Grayson, Celestina, the gambling house, the bungalow and all dialogue are invented. Roads come from today's map, and distances are one tenth of real life.
+The walawwa, the Disawe, the Panamura elephant kraal, the villages and the shape of the land are real. The story, Sirimal, Menika, Subaris, Grayson, Celestina, the bandit Wal Banda and his gang, the gambling house, the bungalow and all dialogue are invented. Roads come from today's map, and distances are one tenth of real life.
 
 ## Credits
 

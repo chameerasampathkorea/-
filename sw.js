@@ -1,7 +1,7 @@
 /* keeps the game on the phone, so it opens and plays without a signal.
    The version comes from index.html (sw.js?v=...). Raise VOICES only when an existing voice file changes. */
 const VER=new URL(location).searchParams.get('v'),CORE='game-'+VER,VOICES='voices-1';
-const FILES=['lib/three.min','js/map-data','js/lines','js/novoice','js/core','js/nature','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/talk','js/net','js/far','js/beasts','js/real','js/touch','js/build','js/main'];
+const FILES=['lib/three.min','js/map-data','js/lines','js/novoice','js/core','js/nature','js/world','js/walawwa','js/people','js/audio','js/game','js/story','js/talk','js/net','js/far','js/beasts','js/real','js/guns','js/touch','js/build','js/main'];
 const HOME=new URL('./index.html',location).href;
 addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CORE);
   // the page itself must belong to the same version as the files
